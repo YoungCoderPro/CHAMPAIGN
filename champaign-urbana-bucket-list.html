@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Champaign-Urbana Bucket List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
+<style>
+:root{
+  --navy: #13294B;
+  --navy-deep: #0A1A32;
+  --navy-card: #17325C;
+  --navy-card-hi: #1C3B6B;
+  --orange: #E84A27;
+  --orange-hi: #FF6B41;
+  --parchment: #F2E9D8;
+  --parchment-dim: #C9BFAD;
+  --stone: #93A0B4;
+  --stone-dim: #5B6B85;
+  --gold: #D9A441;
+  --line: rgba(242,233,216,0.12);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SF Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background: var(--navy-deep);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(232,74,39,0.08), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(217,164,65,0.06), transparent 45%);
+  color: var(--parchment);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+::selection{ background: var(--orange); color: var(--navy-deep); }
+a{ color: inherit; }
+button{ font-family: inherit; cursor:pointer; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background: var(--navy-deep); }
+::-webkit-scrollbar-thumb{ background: var(--navy-card-hi); border-radius:6px; }
+
+/* ---------- Header ---------- */
+.site-header{
+  padding: 34px 28px 22px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+.site-header::before{
+  content:"";
+  position:absolute; left:0; right:0; top:0; height:4px;
+  background: linear-gradient(90deg, var(--orange) 0%, var(--gold) 50%, var(--orange) 100%);
+}
+.header-inner{
+  max-width: 1180px; margin: 0 auto;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap;
+}
+.wordmark-eyebrow{
+  font-family: var(--font-mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+  color: var(--orange-hi); margin:0 0 8px; display:flex; align-items:center; gap:10px;
+}
+.wordmark-eyebrow .rule{ width:26px; height:1px; background: var(--orange-hi); display:inline-block; }
+h1.wordmark{
+  font-family: var(--font-display); font-weight:600; font-size: clamp(28px, 4vw, 46px);
+  margin:0; line-height:1.02; letter-spacing:-0.01em;
+}
+h1.wordmark em{ font-style:italic; color: var(--orange); font-weight:500; }
+.header-sub{
+  margin: 10px 0 0; color: var(--stone); font-size:14.5px; max-width: 480px; line-height:1.5;
+}
+.header-badge{
+  font-family: var(--font-mono); font-size:12px; color: var(--parchment-dim);
+  border:1px solid var(--line); padding:10px 14px; border-radius:10px; text-align:right;
+  background: rgba(0,0,0,0.15);
+}
+.header-badge b{ color:var(--gold); font-size:16px; display:block; font-family:var(--font-mono); }
+
+/* ---------- Tabs ---------- */
+.tabbar{
+  max-width:1180px; margin: 22px auto 0; padding: 0 28px;
+  display:flex; gap:8px;
+}
+.tab-btn{
+  background: transparent; border:1px solid var(--line); color: var(--stone);
+  padding: 11px 20px; border-radius: 999px; font-size:14px; font-weight:600;
+  display:flex; align-items:center; gap:8px; transition: all .15s ease;
+}
+.tab-btn.active{
+  background: var(--orange); border-color: var(--orange); color: var(--navy-deep);
+}
+.tab-btn:not(.active):hover{ border-color: var(--orange-hi); color: var(--parchment); }
+
+main{ max-width:1180px; margin: 0 auto; padding: 26px 28px 80px; }
+.view-section{ display:none; }
+.view-section.active{ display:block; }
+
+/* ---------- Stats ---------- */
+.stats-row{
+  display:grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap:14px; margin-bottom:26px;
+}
+@media (max-width: 820px){ .stats-row{ grid-template-columns: 1fr 1fr; } }
+.stat-plaque{
+  background: linear-gradient(160deg, var(--navy-card), var(--navy-deep));
+  border:1px solid var(--line); border-radius:14px; padding:18px 20px; position:relative;
+}
+.stat-plaque .label{
+  font-family: var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.14em;
+  color: var(--stone); margin-bottom:8px; display:block;
+}
+.stat-plaque .value{
+  font-family: var(--font-mono); font-size: 30px; font-weight:600; color: var(--parchment);
+}
+.stat-plaque .value span{ font-size:15px; color: var(--stone); font-weight:400; }
+.progress-plaque .value{ color: var(--orange-hi); }
+.progress-track{
+  margin-top:12px; height:8px; border-radius:6px; background: rgba(255,255,255,0.08); overflow:hidden;
+}
+.progress-fill{ height:100%; background: linear-gradient(90deg, var(--orange), var(--gold)); border-radius:6px; transition: width .5s ease; }
+.stat-plaque.studied .value{ color:#7FD68A; }
+.stat-plaque.visited .value{ color: var(--gold); }
+.stat-plaque.remaining .value{ color: var(--stone); }
+
+/* ---------- Controls ---------- */
+.controls{
+  display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:18px;
+  padding:14px; background: rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:14px;
+}
+.search-box{
+  flex:1 1 220px; position:relative;
+}
+.search-box input{
+  width:100%; background: var(--navy-deep); border:1px solid var(--line); color: var(--parchment);
+  padding:10px 14px 10px 34px; border-radius:9px; font-size:13.5px; font-family:var(--font-body);
+}
+.search-box input:focus{ outline:none; border-color: var(--orange); }
+.search-box::before{
+  content:"⌕"; position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--stone); font-size:15px;
+}
+select.select-ctrl{
+  background: var(--navy-deep); border:1px solid var(--line); color: var(--parchment);
+  padding:10px 12px; border-radius:9px; font-size:13px; font-family:var(--font-body);
+}
+.view-toggle{ display:flex; gap:4px; background: var(--navy-deep); border:1px solid var(--line); border-radius:9px; padding:3px; }
+.view-toggle button{
+  background:transparent; border:none; color:var(--stone); padding:7px 14px; border-radius:7px; font-size:13px; font-weight:600;
+}
+.view-toggle button.active{ background: var(--orange); color: var(--navy-deep); }
+
+.chip-row{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px; }
+.chip{
+  font-size:12px; padding:6px 13px; border-radius:999px; border:1px solid var(--line); color: var(--stone);
+  display:flex; align-items:center; gap:6px; font-weight:600; background: rgba(255,255,255,0.02);
+}
+.chip .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+.chip.active{ color: var(--parchment); border-color: currentColor; background: rgba(255,255,255,0.06); }
+
+/* ---------- Card Grid ---------- */
+.card-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap:16px; }
+.b-card{
+  background: linear-gradient(165deg, var(--navy-card), var(--navy-deep) 120%);
+  border:1px solid var(--line); border-radius:16px; padding:18px; position:relative; cursor:pointer;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.b-card:hover{ transform: translateY(-3px); border-color: var(--orange-hi); }
+.card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;}
+.cornerstone{
+  font-family: var(--font-mono); font-size:10px; letter-spacing:.05em; color: var(--navy-deep);
+  background: var(--parchment-dim); padding:3px 7px; border-radius:4px; font-weight:600; white-space:nowrap;
+}
+.stamp{
+  font-family: var(--font-mono); font-size:9.5px; letter-spacing:.09em; text-transform:uppercase; font-weight:700;
+  border-radius:50%; width:56px; height:56px; display:flex; align-items:center; justify-content:center;
+  text-align:center; transform:rotate(-10deg); flex-shrink:0; line-height:1.15; border:2px solid;
+}
+.stamp.studied{ color:#7FD68A; border-color:#7FD68A; background: rgba(127,214,138,0.08); }
+.stamp.visited{ color: var(--gold); border-color: var(--gold); background: rgba(217,164,65,0.08); }
+.stamp.notvisited{ color: var(--stone-dim); border-color: var(--stone-dim); border-style:dashed; background:transparent; }
+.b-card h3{
+  font-family: var(--font-display); font-size:19px; font-weight:600; margin:2px 0 8px; line-height:1.22;
+}
+.tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.tag{ font-size:10.5px; padding:4px 9px; border-radius:6px; font-weight:600; font-family:var(--font-mono); }
+.tag.college-tag{ }
+.tag.quad-tag{ background: rgba(255,255,255,0.06); color: var(--stone); }
+.b-card .meta-line{ font-size:12.5px; color: var(--parchment-dim); line-height:1.5; margin-bottom:4px; display:flex; gap:6px; }
+.b-card .meta-line b{ color: var(--stone); font-weight:600; }
+.card-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.rating-pill{ font-family:var(--font-mono); font-size:13px; color: var(--gold); font-weight:600; }
+.rating-pill.empty{ color: var(--stone-dim); }
+.hangout-flag{ font-size:11px; color: var(--stone); }
+.empty-state{ text-align:center; padding:60px 20px; color: var(--stone); }
+.empty-state .icon{ font-size:38px; margin-bottom:14px; }
+
+/* ---------- Map ---------- */
+.map-wrap{ position:relative; height:600px; border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+#map{ position:absolute; inset:0; }
+.map-fallback{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;
+  gap:10px; background:var(--navy-card); color:var(--stone); text-align:center; padding:30px;
+}
+.map-legend{
+  position:absolute; bottom:14px; left:14px; background: rgba(10,26,50,0.92); border:1px solid var(--line);
+  border-radius:12px; padding:12px 14px; max-width:230px; max-height:260px; overflow-y:auto; z-index:5;
+  font-size:11.5px; backdrop-filter: blur(6px);
+}
+.map-legend .lg-title{ font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.1em; font-size:10px; color:var(--stone); margin-bottom:8px; }
+.map-legend .lg-row{ display:flex; align-items:center; gap:7px; padding:3px 0; color: var(--parchment-dim); }
+.map-legend .dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.map-controls-top{ position:absolute; top:14px; right:14px; z-index:5; display:flex; gap:8px; }
+.map-ctrl-btn{
+  background: rgba(10,26,50,0.92); border:1px solid var(--line); color:var(--parchment); font-size:12px;
+  font-weight:600; padding:9px 14px; border-radius:9px; backdrop-filter: blur(6px);
+}
+.map-ctrl-btn.active{ background: var(--orange); border-color: var(--orange); color: var(--navy-deep); }
+.maplibregl-popup-content{
+  background: var(--navy-card) !important; color: var(--parchment) !important; border-radius:10px !important;
+  font-family: var(--font-body) !important; padding:14px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.4) !important;
+}
+.maplibregl-popup-tip{ border-top-color: var(--navy-card) !important; border-bottom-color: var(--navy-card) !important; }
+.popup-title{ font-family: var(--font-display); font-size:15px; margin:0 0 6px; }
+.popup-meta{ font-size:11.5px; color: var(--stone); margin-bottom:8px; }
+.popup-btn{ background: var(--orange); color: var(--navy-deep); border:none; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; }
+
+/* ---------- Modal ---------- */
+.modal-overlay{
+  position:fixed; inset:0; background: rgba(6,14,28,0.72); backdrop-filter: blur(3px); z-index:100;
+  display:none; align-items:flex-start; justify-content:center; padding: 40px 16px; overflow-y:auto;
+}
+.modal-overlay.open{ display:flex; }
+.modal-box{
+  background: var(--navy-card); border:1px solid var(--line); border-radius:18px; max-width:720px; width:100%;
+  padding: 30px 30px 34px; position:relative; margin-bottom:40px;
+}
+.modal-close{
+  position:absolute; top:20px; right:20px; background:transparent; border:1px solid var(--line); color:var(--parchment);
+  width:32px; height:32px; border-radius:50%; font-size:16px; line-height:1;
+}
+.modal-header{ margin-bottom:18px; padding-right:40px; }
+.modal-header h2{ font-family:var(--font-display); font-size:26px; margin:0 0 8px; }
+.modal-address{ font-size:13px; color:var(--stone); margin-bottom:10px; }
+.field-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-bottom:20px; }
+@media (max-width:560px){ .field-grid{ grid-template-columns:1fr; } }
+.field label{ display:block; font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--stone); margin-bottom:6px; }
+.field input, .field select, .field textarea{
+  width:100%; background: var(--navy-deep); border:1px solid var(--line); color:var(--parchment);
+  padding:9px 11px; border-radius:8px; font-size:13.5px; font-family:var(--font-body); resize:vertical;
+}
+.field textarea{ min-height:70px; line-height:1.5; }
+.review-section{ margin-top:8px; }
+.review-section h3{ font-family:var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--orange-hi); margin:22px 0 12px; padding-top:16px; border-top:1px solid var(--line); }
+.review-field{ margin-bottom:14px; }
+.review-field label{ display:flex; gap:7px; align-items:center; font-size:13px; font-weight:600; color:var(--parchment); margin-bottom:6px; }
+.modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:22px; }
+.btn{ padding:10px 20px; border-radius:9px; font-size:13.5px; font-weight:700; border:1px solid var(--line); background:transparent; color:var(--parchment); }
+.btn-primary{ background: var(--orange); border-color: var(--orange); color: var(--navy-deep); }
+.btn-ghost{ color: var(--stone); }
+.save-toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background: var(--orange);
+  color: var(--navy-deep); padding:11px 22px; border-radius:10px; font-weight:700; font-size:13.5px; z-index:200;
+  opacity:0; transition: all .25s ease; pointer-events:none;
+}
+.save-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ---------- Bucket list foundation ---------- */
+.bucket-hero{
+  text-align:center; padding: 50px 20px 30px; border:1px dashed var(--line); border-radius:18px; margin-bottom:26px;
+}
+.bucket-hero .icon{ font-size:40px; margin-bottom:12px; }
+.bucket-hero h2{ font-family:var(--font-display); font-size:26px; margin:0 0 10px; }
+.bucket-hero p{ color:var(--stone); max-width:480px; margin:0 auto; font-size:14px; line-height:1.6; }
+.friend-row{ display:flex; gap:8px; justify-content:center; margin-top:16px; }
+.friend-chip{ font-family:var(--font-mono); font-size:11.5px; background: rgba(255,255,255,0.05); border:1px solid var(--line); padding:6px 12px; border-radius:999px; color:var(--stone); }
+.category-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap:14px; margin-bottom:26px; }
+.category-card{ background: rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:14px; padding:16px; }
+.category-card .cat-icon{ font-size:22px; margin-bottom:8px; }
+.category-card .cat-name{ font-family:var(--font-display); font-size:15.5px; margin-bottom:4px; }
+.category-card .cat-count{ font-family:var(--font-mono); font-size:11px; color:var(--stone); }
+.quick-add{ display:flex; gap:10px; flex-wrap:wrap; background: rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:20px; }
+.quick-add input, .quick-add select{ flex:1 1 160px; }
+.bucket-list-items{ display:flex; flex-direction:column; gap:10px; }
+.bucket-item{ display:flex; justify-content:space-between; align-items:center; background: rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:12px; padding:13px 16px; }
+.bucket-item .bi-title{ font-weight:600; font-size:14px; }
+.bucket-item .bi-cat{ font-family:var(--font-mono); font-size:10.5px; color:var(--stone); text-transform:uppercase; letter-spacing:.06em; }
+.bucket-item .bi-del{ background:transparent; border:none; color:var(--stone); font-size:16px; }
+.shared-note{ font-size:11.5px; color:var(--stone); margin-bottom:14px; display:flex; align-items:center; gap:6px; }
+
+@media (max-width:640px){
+  .site-header{ padding:24px 18px 18px; }
+  main{ padding:20px 16px 60px; }
+  .map-wrap{ height:440px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div>
+      <div class="wordmark-eyebrow"><span class="rule"></span>Urbana &middot; Champaign &middot; Est. progress log</div>
+      <h1 class="wordmark">Champaign-Urbana <em>Bucket List</em></h1>
+      <p class="header-sub">A running record of every academic building on campus &mdash; visited, studied, or still waiting &mdash; plus a shared list of everything else worth doing this year.</p>
+    </div>
+    <div class="header-badge">
+      <b id="hdr-pct">0%</b>
+      of campus explored
+    </div>
+  </div>
+  <div class="tabbar">
+    <button class="tab-btn active" data-tab="exploration">🏛 Building Exploration</button>
+    <button class="tab-btn" data-tab="bucketlist">📝 Bucket List</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ EXPLORATION VIEW ============ -->
+  <section id="view-exploration" class="view-section active">
+
+    <div class="stats-row">
+      <div class="stat-plaque progress-plaque">
+        <span class="label">Overall progress</span>
+        <div class="value" id="stat-progress">0<span> / 84 studied</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="stat-plaque studied">
+        <span class="label">Studied</span>
+        <div class="value" id="stat-studied">0</div>
+      </div>
+      <div class="stat-plaque visited">
+        <span class="label">Visited only</span>
+        <div class="value" id="stat-visited">0</div>
+      </div>
+      <div class="stat-plaque remaining">
+        <span class="label">Not visited yet</span>
+        <div class="value" id="stat-remaining">0</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-box"><input type="text" id="search-input" placeholder="Search buildings, quads, study spots..."></div>
+      <select class="select-ctrl" id="sort-select">
+        <option value="name">Sort: Name A–Z</option>
+        <option value="rating-desc">Sort: Rating (high–low)</option>
+        <option value="rating-asc">Sort: Rating (low–high)</option>
+        <option value="recent">Sort: Most recently logged</option>
+        <option value="established">Sort: Oldest building first</option>
+      </select>
+      <div class="view-toggle">
+        <button class="active" id="view-list-btn">☰ List</button>
+        <button id="view-map-btn">🗺 Map</button>
+      </div>
+    </div>
+
+    <div class="chip-row" id="status-chips">
+      <button class="chip active" data-status="all">All buildings</button>
+      <button class="chip" data-status="Studied">✓ Studied</button>
+      <button class="chip" data-status="Visited">◐ Visited</button>
+      <button class="chip" data-status="Not visited">○ Not visited</button>
+    </div>
+    <div class="chip-row" id="college-chips"></div>
+
+    <div id="list-view">
+      <div class="card-grid" id="card-grid"></div>
+    </div>
+
+    <div id="map-view" style="display:none;">
+      <div class="map-wrap">
+        <div id="map"></div>
+        <div class="map-controls-top">
+          <button class="map-ctrl-btn" id="tilt-btn">🌐 3D tilt</button>
+        </div>
+        <div class="map-legend" id="map-legend"></div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ============ BUCKET LIST FOUNDATION ============ -->
+  <section id="view-bucketlist" class="view-section">
+    <div class="bucket-hero">
+      <div class="icon">✨</div>
+      <h2>The 2026 Bucket List</h2>
+      <p>Places, events, festivals, restaurants, bars, challenges, and adventures for you, Ariel, and Abe to knock out together this year. Full board is coming soon &mdash; here's the foundation.</p>
+      <div class="friend-row">
+        <span class="friend-chip">You</span>
+        <span class="friend-chip">Ariel</span>
+        <span class="friend-chip">Abe</span>
+      </div>
+    </div>
+
+    <div class="shared-note">🔗 Items added below are shared &mdash; anyone with this app's link can see and add to this list.</div>
+
+    <div class="quick-add">
+      <input type="text" id="bucket-title-input" placeholder="Add something to the list (e.g. 'Sweetcorn Festival')">
+      <select id="bucket-category-input">
+        <option>Places</option>
+        <option>Events / Festivals</option>
+        <option>Restaurants</option>
+        <option>Bars</option>
+        <option>Challenges</option>
+        <option>Adventures</option>
+        <option>Other</option>
+      </select>
+      <button class="btn btn-primary" id="bucket-add-btn">+ Add</button>
+    </div>
+
+    <div class="category-grid" id="category-grid"></div>
+
+    <div class="bucket-list-items" id="bucket-items-list"></div>
+  </section>
+
+</main>
+
+<!-- ============ BUILDING DETAIL MODAL ============ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<div class="save-toast" id="save-toast">Saved ✓</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script>
+const BUILDINGS_DATA = [{"id":"everitt-laboratory","name":"Everitt Laboratory","address":"1458 W Green St, Urbana, IL 61801-2918, United States","hours":"","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"","status":"Studied","dateVisited":"April 8, 2026","studySpot":"Bioengineering Atrium","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.107063,"lng":-88.224548,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"turner-hall","name":"Turner Hall","address":"1102 S Goodwin Ave, Urbana, IL 61801","hours":"","quad":"South Quad","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"","status":"Studied","dateVisited":"March 30, 2026","studySpot":"First floor lobby & Atrium","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.101339,"lng":-88.231396,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"edward-r-madigan-laboratory","name":"Edward R Madigan Laboratory","address":"1201 W Gregory Dr, Urbana, IL 61801-3873, United States","hours":"","quad":"Off-Campus","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"","status":"Visited","dateVisited":"March 30, 2026","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.107395,"lng":-88.235297,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"ischool","name":"iSchool","address":"618 E Daniel St, Champaign, IL 61820-6202, United States","hours":"Every Day","quad":"Campustown","college":"iSchool","color":"#F2B705","established":"","status":"Studied","dateVisited":"March 29, 2026","studySpot":"4th floor Multipurpose Room","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.107447,"lng":-88.223319,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"speech-hearing-science-building","name":"Speech & Hearing Science Building","address":"901 S 6th St, Champaign, IL 61820-6206, United States","hours":"","quad":"Campustown","college":"College of Applied Health Sciences","color":"#2AA9A9","established":"","status":"Not visited","dateVisited":"March 25, 2026","studySpot":"2nd floor desk","hasHangoutSpot":false,"rating":5,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.106748,"lng":-88.228087,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"henry-administration-building","name":"Henry Administration Building","address":"University YMCA & YWCA","hours":"","quad":"Main Quad","college":"Campuswide","color":"#8A8D93","established":"","status":"Visited","dateVisited":"March 25, 2026","studySpot":"","hasHangoutSpot":false,"rating":1,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.1047,"lng":-88.228054,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"burill-hall","name":"Burill Hall","address":"407 S Goodwin Ave, Urbana, IL 61801-3704, United States","hours":"","quad":"Biochem Corridor","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"","status":"Studied","dateVisited":"March 24, 2026","studySpot":"MCB Learning Center","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.100565,"lng":-88.225882,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"medical-sciences-building","name":"Medical Sciences Building","address":"506 S Mathews Ave, Urbana, IL 61801-3618, United States","hours":"","quad":"Biochem Corridor","college":"Carle Illinois College of Medicine","color":"#C8102E","established":"","status":"Not visited","dateVisited":"March 24, 2026","studySpot":"Main Lobby","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.102732,"lng":-88.225527,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"temple-hoyne-buell-hall","name":"Temple Hoyne Buell Hall","address":"611 E Lorado Taft Dr, Champaign, IL 61820-6921, United States","hours":"Mon-Fri","quad":"Peabody Block","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"October 13, 1995","status":"Studied","dateVisited":"March 23, 2026","studySpot":"LCLB Atrium & Ground Floor Lounge","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.095498,"lng":-88.232038,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"spurlock-musem","name":"Spurlock Musem","address":"600 S Gregory St, Urbana, IL 61801-3759, United States","hours":"Tue-Sun","quad":"Eastside","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"September 26, 2002","status":"Studied","dateVisited":"March 11, 2026","studySpot":"Charles M & Barbara S Hundley Central Core Gallery","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.107001,"lng":-88.22377,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"cafe-paradiso","name":"Cafe Paradiso","address":"University of II Dance Dept","hours":"","quad":"Eastside","college":"Campuswide","color":"#8A8D93","established":"","status":"Not visited","dateVisited":"March 11, 2026","studySpot":"9","hasHangoutSpot":true,"rating":7,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.107179,"lng":-88.221167,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"animal-sciences-laboratory","name":"Animal Sciences Laboratory","address":"1207 W Gregory Dr, Urbana, IL 61801-3804, United States","hours":"","quad":"South Quad","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"January 1, 1952","status":"Studied","dateVisited":"March 11, 2026","studySpot":"3rd floor chairs in front of faculty lounge","hasHangoutSpot":true,"rating":6,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.104437,"lng":-88.229628,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"mechanical-engineering-laboratory","name":"Mechanical Engineering Laboratory","address":"105 S Mathews Ave, Urbana, IL 61801-2903, United States","hours":"Mon-Fri","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"January 1, 1905","status":"Studied","dateVisited":"March 11, 2026","studySpot":"A lobby lounge on the first floor","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.108666,"lng":-88.229252,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"armory-building","name":"Armory Building","address":"505 E Armory Ave, Champaign, IL 61820-6237, United States","hours":"Every Day","quad":"Business Row","college":"Campuswide","color":"#8A8D93","established":"January 1, 1914","status":"Studied","dateVisited":"March 10, 2026","studySpot":"Center for Innovation in Teaching & Learning","hasHangoutSpot":false,"rating":2,"classes":["ECON 102","ECON 103"],"hasPhotos":false,"coffeeShop":null,"lat":40.101689,"lng":-88.226758,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"david-kinley-hall","name":"David Kinley Hall","address":"1407 W Gregory Dr, Urbana, IL 61801-3606, United States","hours":"Every Day","quad":"South Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"May 5, 1926","status":"Studied","dateVisited":"March 10, 2026","studySpot":"Basement study lounge","hasHangoutSpot":true,"rating":8,"classes":["ECON 302","MATH 220"],"hasPhotos":false,"coffeeShop":null,"lat":40.10436,"lng":-88.228505,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"agricultural-engineering-science-building","name":"Agricultural Engineering Science Building","address":"1101 S Goodwin Ave, Urbana, IL 61801-4735, United States","hours":"Every Day","quad":"South Quad","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"October 1, 2023","status":"Studied","dateVisited":"March 10, 2026","studySpot":"Hallway between sections of the buildings","hasHangoutSpot":false,"rating":6,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.1019,"lng":-88.23154,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"talbot-laboratory","name":"Talbot Laboratory","address":"104 S Wright St, Urbana, IL 61801-2957, United States","hours":"Mon-Fri","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"May 2, 1930","status":"Studied","dateVisited":"March 10, 2026","studySpot":"The Aero Space Lounge","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.108961,"lng":-88.225184,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"foellinger-auditorium","name":"Foellinger Auditorium","address":"709 S Mathews Ave, Urbana, IL 61801-3603, United States","hours":"","quad":"Main Quad","college":"Campuswide","color":"#8A8D93","established":"November 4, 1907","status":"Studied","dateVisited":"March 9, 2026","studySpot":"On a stone block next to the main entrance","hasHangoutSpot":true,"rating":7,"classes":["CS 225","ECON 102"],"hasPhotos":false,"coffeeShop":null,"lat":40.10324,"lng":-88.22828,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"davenport-hall","name":"Davenport Hall","address":"607 S Mathews Ave, Urbana, IL 61801-3635, United States","hours":"Mon-Fri","quad":"Main Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"March 21, 1901","status":"Studied","dateVisited":"March 9, 2026","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.102503,"lng":-88.230298,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"mcfarland-memorial-bell-tower","name":"McFarland Memorial Bell Tower","address":"611 E Lorado Taft Dr, Champaign, IL 61820-6921, United States","hours":"Every Day","quad":"South Quad","college":"Campuswide","color":"#8A8D93","established":"January 1, 2009","status":"Studied","dateVisited":"March 9, 2026","studySpot":"The tables around the bell tower","hasHangoutSpot":true,"rating":7,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.102946,"lng":-88.229498,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"beckman-institute-for-advanced-science-tech","name":"Beckman Institute for Advanced Science & Tech","address":"1431 W University Ave, Urbana, IL 61801, United States","hours":"Mon-Fri","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"April 1, 1989","status":"Studied","dateVisited":"March 9, 2026","studySpot":"Cafe","hasHangoutSpot":true,"rating":10,"classes":[],"hasPhotos":true,"coffeeShop":"Ted's Cafe","lat":40.113661,"lng":-88.223259,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"main-quad-lawn","name":"Main Quad Lawn","address":"608 S Wright St, Champaign, IL 61801-3630, United States","hours":"Every Day","quad":"Main Quad","college":"Campuswide","color":"#8A8D93","established":"January 1, 1905","status":"Studied","dateVisited":"March 8, 2026","studySpot":"On the grass against a tree","hasHangoutSpot":true,"rating":5,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.104658,"lng":-88.225863,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"school-of-information-sciences","name":"School of Information Sciences","address":"501 E Daniel St, Champaign, IL 61820-6211, United States","hours":"Mon-Fri","quad":"Campustown","college":"iSchool","color":"#F2B705","established":"January 1, 1915","status":"Studied","dateVisited":"March 8, 2026","studySpot":"","hasHangoutSpot":true,"rating":null,"classes":["IS 101"],"hasPhotos":false,"coffeeShop":null,"lat":40.10927,"lng":-88.223881,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"transportation-building","name":"Transportation Building","address":"104 S Mathews Ave, Urbana, IL 61801-2925, United States","hours":"Every Day","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"May 9, 1913","status":"Not visited","dateVisited":"March 7, 2026","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.111705,"lng":-88.229015,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"louise-freer-hall","name":"Louise Freer Hall","address":"906 S Goodwin Ave, Urbana, IL 61801-3841, United States","hours":"Every Day","quad":"Eastside","college":"College of Applied Health Sciences","color":"#2AA9A9","established":"January 1, 1931","status":"Studied","dateVisited":"March 7, 2026","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.110093,"lng":-88.223177,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"khan-annex","name":"Khan Annex","address":"505 E Gregory Dr, Champaign, IL 61820-6717, United States","hours":"","quad":"Business Row","college":"College of Applied Health Sciences","color":"#2AA9A9","established":"September 22, 2011","status":"Studied","dateVisited":"March 7, 2026","studySpot":"Lobby in the entrance","hasHangoutSpot":false,"rating":6,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.102152,"lng":-88.22186,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"george-huff-hall","name":"George Huff Hall","address":"1206 S 4th St, Champaign, IL 61820-6953, United States","hours":"Every Day","quad":"Business Row","college":"College of Applied Health Sciences","color":"#2AA9A9","established":"January 1, 1925","status":"Not visited","dateVisited":"March 7, 2026","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.098625,"lng":-88.222379,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"chemistry-annex","name":"Chemistry Annex","address":"601 S Mathews Ave, Urbana, IL 61801, United States","hours":"Every Day","quad":"Main Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"January 1, 1930","status":"Not visited","dateVisited":"March 6, 2026","studySpot":"","hasHangoutSpot":true,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.107177,"lng":-88.227778,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"natural-history-building","name":"Natural History Building","address":"1301 W Green St, Urbana, IL 61801-2938, United States","hours":"Every Day","quad":"Main Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"November 16, 1892","status":"Studied","dateVisited":"March 6, 2026","studySpot":"The Core & by the stairs on 3rd floor","hasHangoutSpot":true,"rating":9,"classes":["IB 110"],"hasPhotos":false,"coffeeShop":null,"lat":40.105966,"lng":-88.229837,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"steven-s-wymer-hall","name":"Steven S. Wymer Hall","address":"503 E Gregory Dr, Champaign, IL 61820-6717, United States","hours":"Every Day","quad":"Business Row","college":"Gies College of Business","color":"#3E6D9C","established":"August 21, 2025","status":"Studied","dateVisited":"March 5, 2026","studySpot":"2nd floor desk","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.103344,"lng":-88.226745,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"oak-street-library","name":"Oak Street Library","address":"809 S Oak St, Champaign, IL 61820-5909, United States","hours":"Mon-Fri","quad":"Off-Campus","college":"Campuswide","color":"#8A8D93","established":"October 29, 2004","status":"Not visited","dateVisited":"March 5, 2026","studySpot":"Oak Street Reading Room","hasHangoutSpot":false,"rating":6,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.100498,"lng":-88.244067,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"champaign-public-library","name":"Champaign Public Library","address":"200 W Green St, Champaign, IL 61820-5132, United States","hours":"Every Day","quad":"Off-Campus","college":"Campuswide","color":"#8A8D93","established":"January 1, 2008","status":"Studied","dateVisited":"March 5, 2026","studySpot":"Quiet Study Room","hasHangoutSpot":true,"rating":10,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.11695,"lng":-88.243737,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"illini-union-bookstore","name":"Illini Union Bookstore","address":"809 S Wright St, Champaign, IL 61820","hours":"Every Day","quad":"Campustown","college":"Campuswide","color":"#8A8D93","established":"August 8, 1994","status":"Studied","dateVisited":"March 4, 2026","studySpot":"At the Starbucks lounge area","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.107471,"lng":-88.225896,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"literatures-cultures-linguistics-building","name":"Literatures, Cultures & Linguistics Building","address":"707 S Mathews Ave, Urbana, IL 61801-3623, United States","hours":"Every Day","quad":"Main Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"December 18, 1968","status":"Studied","dateVisited":"March 4, 2026","studySpot":"LCLB Atrium & Ground Floor Lounge","hasHangoutSpot":true,"rating":8,"classes":["STAT 107"],"hasPhotos":false,"coffeeShop":null,"lat":40.104125,"lng":-88.231048,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"lincoln-hall","name":"Lincoln Hall","address":"702 S Wright St, Urbana, IL 61801","hours":"Every Day","quad":"Main Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"February 12, 1913","status":"Studied","dateVisited":"March 4, 2026","studySpot":"LAS Hub & seating in front","hasHangoutSpot":true,"rating":9,"classes":["ECON 103","ECON 302","PHIL 222","STAT 107"],"hasPhotos":false,"coffeeShop":null,"lat":40.103406,"lng":-88.230312,"review":{"noise":"Very quiet. Other than occasional people walking by in the hallway, the Hub itself is calm with everyone focused on schoolwork.","seating":"So many different variations: booths, standing desks, hard-surface seating, armchairs, foam sofas, and more. Rarely seen a study area this size with such diverse seating.","outlets":"There's a separate section for outlets, which is a little inconvenient since you can't always plug in and work at the same spot, unless you use it as a standing desk. It's close by and tall though, so you can charge your stuff there.","crowd":"The building itself was semi-crowded but the Hub was calm and empty. Feels like a few people grinding alongside you without ever feeling packed.","comfort":"Superbly comfortable, a great feeling overall.","standout":"The marble entrance to the Lincoln Theater, the Lincoln statue, and the theater itself. Amazing Renaissance-era architecture vibe that makes the building very unique.","wouldReturn":"Absolutely would study here again. It's very central, pretty much equidistant to every corner of campus. Might combine a drop-in advising visit with a study session here in the future.","coolFacts":"The Abe Lincoln statue and its lore: people rub his nose for good luck before exams, and the bronze has turned yellow/gold from decades of rubbing."}},{"id":"krannert-art-museum","name":"Krannert Art Museum","address":"500 E Peabody Dr, Champaign, IL 61820","hours":"Mon-Sat","quad":"Peabody Block","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"May 20, 1961","status":"Studied","dateVisited":"March 4, 2026","studySpot":"","hasHangoutSpot":true,"rating":10,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.09708,"lng":-88.227539,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"loomis-laboratory-of-physics","name":"Loomis Laboratory of Physics","address":"Loomis Laboratory of Physics, University of Illinois","hours":"Mon-Fri","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"January 1, 1959","status":"Studied","dateVisited":"March 3, 2026","studySpot":"","hasHangoutSpot":false,"rating":7,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.11104,"lng":-88.228399,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"electrical-and-computer-engineering-building","name":"Electrical and Computer Engineering Building","address":"306 N Wright St, Urbana, IL 61801-2332, United States","hours":"Mon-Sat","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"October 1, 2014","status":"Studied","dateVisited":"March 3, 2026","studySpot":"Main Lobby","hasHangoutSpot":true,"rating":7,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.116176,"lng":-88.226063,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"campus-recreation-center-east","name":"Campus Recreation Center East","address":"1102 W Gregory Dr, Urbana, IL 61801","hours":"Every Day","quad":"Eastside","college":"Campuswide","color":"#8A8D93","established":"March 30, 2005","status":"Studied","dateVisited":"March 2, 2026","studySpot":"","hasHangoutSpot":false,"rating":3,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.108809,"lng":-88.224101,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"psychology-building","name":"Psychology Building","address":"603 E Daniel St, Champaign, IL 61820-6232, United States","hours":"Mon-Sat","quad":"Campustown","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"January 1, 1969","status":"Studied","dateVisited":"March 2, 2026","studySpot":"","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.111807,"lng":-88.224964,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"music-building","name":"Music Building","address":"1115 W Nevada St, Urbana, IL 61801-3858, United States","hours":"Every Day","quad":"Eastside","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"August 1, 1974","status":"Studied","dateVisited":"March 2, 2026","studySpot":"","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.106249,"lng":-88.220548,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"national-soybean-research-laboratory","name":"National Soybean Research Laboratory","address":"1101 W Peabody Dr, Urbana, IL 61801-4723, United States","hours":"Mon-Fri","quad":"Eastside","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"January 1, 1950","status":"Visited","dateVisited":"March 2, 2026","studySpot":"","hasHangoutSpot":false,"rating":1,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.107589,"lng":-88.2206,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"tina-weedon-smith-memorial-hall","name":"Tina Weedon Smith Memorial Hall","address":"805 S Mathews Ave, Urbana, IL 61801","hours":"Every Day","quad":"Main Quad","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"January 1, 1920","status":"Studied","dateVisited":"March 2, 2026","studySpot":"","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.10253,"lng":-88.228082,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"education-building","name":"Education Building","address":"1310 S 6th St, Champaign, IL 61820-6925, United States","hours":"Mon-Sat","quad":"Peabody Block","college":"College of Education","color":"#D9A441","established":"November 6, 1964","status":"Studied","dateVisited":"March 2, 2026","studySpot":"","hasHangoutSpot":false,"rating":4,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.095461,"lng":-88.230335,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"krannert-center-for-the-performing-arts","name":"Krannert Center for the Performing Arts","address":"Krannert Center","hours":"Every Day","quad":"Eastside","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"April 1, 1969","status":"Studied","dateVisited":"March 1, 2026","studySpot":"","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.104537,"lng":-88.22405,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"digital-computer-laboratory","name":"Digital Computer Laboratory","address":"1304 W Springfield Ave, Urbana, IL 61801, United States","hours":"Every Day","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"January 1, 1958","status":"Studied","dateVisited":"March 1, 2026","studySpot":"Main Lobby","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.11276,"lng":-88.227704,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"thomas-m-siebel-center-for-computing-data-science","name":"Thomas M. Siebel Center for Computing & Data Science","address":"Thomas M. Siebel Center for Computer Science","hours":"Every Day","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"April 29, 2004","status":"Studied","dateVisited":"March 1, 2026","studySpot":"Basement silent pod","hasHangoutSpot":true,"rating":10,"classes":["CS 128"],"hasPhotos":false,"coffeeShop":null,"lat":40.113152,"lng":-88.223377,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"grainger-engineering-library-information-center","name":"Grainger Engineering Library & Information Center","address":"1301 W Springfield Ave, Urbana, IL 61801, United States","hours":"Every Day","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"October 14, 1994","status":"Studied","dateVisited":"February 19, 2026","studySpot":"1st floor west wing, Espresso Royale Cafe, 4th floor, Basement","hasHangoutSpot":true,"rating":10,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.106461,"lng":-88.229168,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"activites-recreation-center","name":"Activites & Recreation Center","address":"201 Peabody Dr, Champaign, IL 61820, United States","hours":"Every Day","quad":"Peabody Block","college":"Campuswide","color":"#8A8D93","established":"January 1, 1971","status":"Studied","dateVisited":"February 18, 2026","studySpot":"Seats in the lobby","hasHangoutSpot":false,"rating":4,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.097524,"lng":-88.231662,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"english-building","name":"English Building","address":"608 S Wright St, Champaign, IL 61801-3630, United States","hours":"Every Day","quad":"Main Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"January 1, 1905","status":"Studied","dateVisited":"February 18, 2026","studySpot":"","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.103927,"lng":-88.230709,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"architecture-building","name":"Architecture Building","address":"608 E Lorado Taft Dr, Champaign, IL 61820-6922, United States","hours":"Every Day","quad":"South Quad","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"January 1, 1926","status":"Studied","dateVisited":"February 18, 2026","studySpot":"","hasHangoutSpot":true,"rating":8,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.103546,"lng":-88.228707,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"main-library","name":"Main Library","address":"1408 W Gregory Dr, Urbana, IL 61801","hours":"Every Day","quad":"South Quad","college":"Campuswide","color":"#8A8D93","established":"January 1, 1929","status":"Studied","dateVisited":"February 16, 2026","studySpot":"Shebik Family Reading Room","hasHangoutSpot":true,"rating":10,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.099982,"lng":-88.231352,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"carl-r-woese-institute-for-genomic-biology","name":"Carl R. Woese Institute for Genomic Biology","address":"1206 W Gregory Dr, Urbana, IL 61801","hours":"Mon-Fri","quad":"South Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"November 1, 2006","status":"Studied","dateVisited":"February 16, 2026","studySpot":"","hasHangoutSpot":true,"rating":6,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.10514,"lng":-88.230966,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"siebel-center-for-design","name":"Siebel Center for Design","address":"1208 S 4th St, Champaign, IL 61820-6920, United States","hours":"Every Day","quad":"Peabody Block","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"October 8, 2021","status":"Studied","dateVisited":"February 16, 2026","studySpot":"","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.09845,"lng":-88.232111,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"gregory-hall","name":"Gregory Hall","address":"810 S Wright St, Champaign, IL 61801-3644, United States","hours":"Every Day","quad":"Main Quad","college":"College of Media","color":"#E0538C","established":"June 10, 1939","status":"Studied","dateVisited":"February 16, 2026","studySpot":"Communications Library","hasHangoutSpot":true,"rating":8,"classes":["ECON 203"],"hasPhotos":true,"coffeeShop":null,"lat":40.102795,"lng":-88.227323,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"law-building","name":"Law Building","address":"University of Illinois-College of Law","hours":"Mon-Fri","quad":"Peabody Block","college":"College of Law","color":"#8C5E2A","established":"April 11, 1956","status":"Not visited","dateVisited":"February 16, 2026","studySpot":"Library","hasHangoutSpot":true,"rating":9,"classes":[],"hasPhotos":false,"coffeeShop":"Sinclaire's Coffee","lat":40.100233,"lng":-88.23068,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"urbana-public-library","name":"Urbana Public Library","address":"The Urbana Free Library","hours":"Every Day","quad":"Off-Campus","college":"Campuswide","color":"#8A8D93","established":"July 8, 1918","status":"Studied","dateVisited":"February 15, 2026","studySpot":"","hasHangoutSpot":false,"rating":5,"classes":[],"hasPhotos":true,"coffeeShop":null,"lat":40.110367,"lng":-88.207206,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"business-instructional-facility","name":"Business Instructional Facility","address":"515 E Gregory Dr, Champaign, IL 61820-6717, United States","hours":"Every Day","quad":"Business Row","college":"Gies College of Business","color":"#3E6D9C","established":"October 17, 2008","status":"Studied","dateVisited":"February 12, 2026","studySpot":"","hasHangoutSpot":true,"rating":5,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.099427,"lng":-88.227013,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"funk-aces-library","name":"Funk ACES Library","address":"Aces","hours":"Every Day","quad":"South Quad","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"October 4, 2001","status":"Studied","dateVisited":"February 10, 2026","studySpot":"","hasHangoutSpot":true,"rating":10,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.103922,"lng":-88.227772,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"campus-instructional-facility","name":"Campus Instructional Facility","address":"1405 W Springfield Ave, Urbana, IL 61801, United States","hours":"Every Day","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"August 31, 2021","status":"Studied","dateVisited":"February 10, 2026","studySpot":"Stairs","hasHangoutSpot":true,"rating":7,"classes":["CS 124","CS 173","CS 225"],"hasPhotos":false,"coffeeShop":null,"lat":40.10887,"lng":-88.229875,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"william-albert-noyes-laboratory-of-chemistry","name":"William Albert Noyes Laboratory of Chemistry","address":"Noyes Laboratory","hours":"Every Day","quad":"Main Quad","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"January 1, 1902","status":"Visited","dateVisited":"February 2, 2026","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":["INFO 303"],"hasPhotos":true,"coffeeShop":null,"lat":40.103318,"lng":-88.225751,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"wohlers-hall","name":"Wohlers Hall","address":"1206 S 6th St, Champaign, IL 61820-6978, United States","hours":"Every Day","quad":"Business Row","college":"Gies College of Business","color":"#3E6D9C","established":"May 1, 1964","status":"Studied","dateVisited":"February 2, 2026","studySpot":"","hasHangoutSpot":false,"rating":3,"classes":["STAT 207"],"hasPhotos":false,"coffeeShop":null,"lat":40.102958,"lng":-88.223876,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"sidney-lu-mechanical-engineering-building","name":"Sidney Lu Mechanical Engineering Building","address":"1206 W Green St, Urbana, IL 61801-2906, United States","hours":"Mon-Fri","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"May 12, 1950","status":"Studied","dateVisited":"January 30, 2026","studySpot":"","hasHangoutSpot":false,"rating":9,"classes":["STAT 207"],"hasPhotos":false,"coffeeShop":null,"lat":40.11059,"lng":-88.226028,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"materials-sciences-engineering-building","name":"Materials Sciences & Engineering Building","address":"1304 W Green St, Urbana, IL 61801-2920, United States","hours":"Mon-Sat","quad":"Bardeen Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"November 26, 1909","status":"Visited","dateVisited":"January 17, 2026","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":["CS 340"],"hasPhotos":false,"coffeeShop":null,"lat":40.109086,"lng":-88.226307,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"cohen-hillel-center-for-jewish-life","name":"Cohen Hillel Center for Jewish Life","address":"503 E John St, Champaign, IL 61820-5703, United States","hours":"Every Day","quad":"Campustown","college":"Campuswide","color":"#8A8D93","established":"December 4, 2007","status":"Visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.110152,"lng":-88.224823,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"chabad-center-for-jewish-life-and-living","name":"Chabad Center for Jewish Life and Living","address":"209 E Armory Ave, Champaign, IL 61820-6669, United States","hours":"Every Day","quad":"Off-Campus","college":"Campuswide","color":"#8A8D93","established":"January 1, 2017","status":"Visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.102699,"lng":-88.238917,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"casa","name":"CASA","address":"Burnham 310","hours":"Every Day","quad":"Off-Campus","college":"Campuswide","color":"#8A8D93","established":"September 1, 2008","status":"Visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.109816,"lng":-88.203331,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"japan-house","name":"Japan House","address":"2000 S Lincoln Ave, Urbana, IL 61801","hours":"","quad":"Off-Campus","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"June 18, 1998","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.086969,"lng":-88.2147,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"illini-union","name":"Illini Union","address":"Illini Union (South Side Shelter)","hours":"Every Day","quad":"Main Quad","college":"Campuswide","color":"#8A8D93","established":"","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.102564,"lng":-88.227122,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"mumford-hall","name":"Mumford Hall","address":"1301 W Gregory Dr, Urbana, IL 61801-3665, United States","hours":"Every Day","quad":"South Quad","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"January 25, 1924","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.100243,"lng":-88.22779,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"stock-pavillion","name":"Stock Pavillion","address":"1400 W Pennsylvania Ave, Urbana, IL 61801-4725, United States","hours":"","quad":"South Quad","college":"College of Agricultural Consumer and Environmental Sciences","color":"#5A8F3C","established":"January 1, 1912","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.104985,"lng":-88.229219,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"art-design-building","name":"Art & Design Building","address":"408 Peabody Dr, Champaign, IL 61820, United States","hours":"","quad":"Peabody Block","college":"College of Fine & Applied Arts","color":"#9B59B6","established":"","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.096315,"lng":-88.23235,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"ven-te-chow-hydrosystems-lab","name":"Ven Te Chow Hydrosystems Lab","address":"301 N Mathews Ave, Urbana, IL 61801, United States","hours":"","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"December 20, 1967","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.113235,"lng":-88.224732,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"newmark-civil-engineering-laboratory","name":"Newmark Civil Engineering Laboratory","address":"1358 W Stoughton St, Urbana, IL 61801, United States","hours":"Mon-Fri","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"January 1, 1967","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.11233,"lng":-88.228482,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"nick-holonyak-micro-and-nanotechnology-laboratory","name":"Nick Holonyak Micro and Nanotechnology Laboratory","address":"1398 W Stoughton St, Urbana, IL 61801, United States","hours":"Every Day","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"January 1, 1989","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.114757,"lng":-88.227873,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"kenney-gym","name":"Kenney Gym","address":"452 S Wright St, Urbana, IL 61801, United States","hours":"","quad":"Beckman Quad","college":"Campuswide","color":"#8A8D93","established":"January 1, 1902","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.115187,"lng":-88.227573,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"coordinated-sciences-laboratory","name":"Coordinated Sciences Laboratory","address":"1398 W Main St, Urbana, IL 61801-2307, United States","hours":"Mon-Fri","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"January 1, 1951","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":["Yes"],"hasPhotos":false,"coffeeShop":null,"lat":40.110944,"lng":-88.224823,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"campbell-hall-for-public-telecommunications","name":"Campbell Hall for Public Telecommunications","address":"Campbell Hall","hours":"Mon-Fri","quad":"Beckman Quad","college":"College of Media","color":"#E0538C","established":"September 24, 1996","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.115736,"lng":-88.228332,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"national-center-for-supercomputing-applications","name":"National Center for Supercomputing Applications","address":"1308 W Main St, Urbana, IL 61801-2307, United States","hours":"Mon-Fri","quad":"Beckman Quad","college":"Grainger College of Engineering","color":"#E84A27","established":"January 1, 1986","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.110772,"lng":-88.228168,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"building-biochem","name":"Building (Biochem)","address":"505 S Goodwin Ave, Urbana, IL 61801-3707, United States","hours":"","quad":"Biochem Corridor","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.101599,"lng":-88.230501,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"building-california","name":"Building (California)","address":"1232 W California Ave, Urbana, IL 61801, United States","hours":"","quad":"Biochem Corridor","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.100531,"lng":-88.228375,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"building-goodwin","name":"Building (Goodwin)","address":"645 S Goodwin Ave, Urbana, IL 61801-3709, United States","hours":"","quad":"Biochem Corridor","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.100644,"lng":-88.229813,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"building-mathews","name":"Building (Mathews)","address":"600 S Mathews Ave, Urbana, IL 61801-3602, United States","hours":"","quad":"Biochem Corridor","college":"College of Liberal Arts & Sciences","color":"#13294B","established":"","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.10029,"lng":-88.228819,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}},{"id":"natural-resources-building","name":"Natural Resources Building","address":"691 Peabody Dr, Champaign, IL 61820, United States","hours":"","quad":"Off-Campus","college":"Campuswide","color":"#8A8D93","established":"","status":"Not visited","dateVisited":"","studySpot":"","hasHangoutSpot":false,"rating":null,"classes":[],"hasPhotos":false,"coffeeShop":null,"lat":40.097964,"lng":-88.230074,"review":{"noise":"","seating":"","outlets":"","crowd":"","comfort":"","standout":"","wouldReturn":"","coolFacts":""}}];
+
+const COLLEGE_COLORS = {
+  "Grainger College of Engineering": "#E84A27",
+  "College of Agricultural Consumer and Environmental Sciences": "#5A8F3C",
+  "College of Applied Health Sciences": "#2AA9A9",
+  "College of Liberal Arts & Sciences": "#6C8FC7",
+  "Carle Illinois College of Medicine": "#E0546B",
+  "College of Fine & Applied Arts": "#B07CE8",
+  "College of Education": "#D9A441",
+  "Gies College of Business": "#4F8FD1",
+  "College of Law": "#C08A4E",
+  "College of Media": "#F2789C",
+  "iSchool": "#F2C744",
+  "Campuswide": "#93A0B4"
+};
+const COLLEGE_LABELS = {
+  "Grainger College of Engineering": "Engineering",
+  "College of Agricultural Consumer and Environmental Sciences": "ACES",
+  "College of Applied Health Sciences": "Applied Health Sciences",
+  "College of Liberal Arts & Sciences": "LAS",
+  "Carle Illinois College of Medicine": "Carle Illinois Medicine",
+  "College of Fine & Applied Arts": "Fine & Applied Arts",
+  "College of Education": "Education",
+  "Gies College of Business": "Gies Business",
+  "College of Law": "Law",
+  "College of Media": "Media",
+  "iSchool": "iSchool",
+  "Campuswide": "Campuswide"
+};
+
+let overrides = {};
+let bucketItems = [];
+let currentFilters = { status: 'all', colleges: new Set(), search: '' };
+let currentSort = 'name';
+let currentView = 'list';
+let map, markers = [];
+
+/* ---------------- storage helpers ---------------- */
+async function loadOverrides(){
+  try{
+    const res = await window.storage.get('building-overrides', false);
+    overrides = res && res.value ? JSON.parse(res.value) : {};
+  }catch(e){ overrides = {}; }
+}
+async function saveOverrides(){
+  try{ await window.storage.set('building-overrides', JSON.stringify(overrides), false); }
+  catch(e){ console.error('save failed', e); }
+}
+async function loadBucketItems(){
+  try{
+    const res = await window.storage.get('bucketlist-items', true);
+    bucketItems = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ bucketItems = []; }
+}
+async function saveBucketItems(){
+  try{ await window.storage.set('bucketlist-items', JSON.stringify(bucketItems), true); }
+  catch(e){ console.error('save failed', e); }
+}
+
+function getBuilding(id){
+  const base = BUILDINGS_DATA.find(b => b.id === id);
+  const ov = overrides[id] || {};
+  return Object.assign({}, base, ov, { review: Object.assign({}, base.review, ov.review || {}) });
+}
+function getAllBuildings(){ return BUILDINGS_DATA.map(b => getBuilding(b.id)); }
+
+function showToast(msg){
+  const t = document.getElementById('save-toast');
+  t.textContent = msg || 'Saved ✓';
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 1600);
+}
+
+/* ---------------- stats ---------------- */
+function renderStats(){
+  const all = getAllBuildings();
+  const studied = all.filter(b=>b.status==='Studied').length;
+  const visited = all.filter(b=>b.status==='Visited').length;
+  const notv = all.filter(b=>b.status==='Not visited').length;
+  const total = all.length;
+  document.getElementById('stat-studied').textContent = studied;
+  document.getElementById('stat-visited').textContent = visited;
+  document.getElementById('stat-remaining').textContent = notv;
+  document.getElementById('stat-progress').innerHTML = studied + '<span> / ' + total + ' studied</span>';
+  const pct = Math.round((studied/total)*100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('hdr-pct').textContent = pct + '%';
+}
+
+/* ---------------- filtering / sorting ---------------- */
+function monthIndex(dateStr){
+  if(!dateStr) return -1;
+  const d = new Date(dateStr);
+  return isNaN(d.getTime()) ? -1 : d.getTime();
+}
+function establishedYear(estStr){
+  if(!estStr) return 9999;
+  const m = estStr.match(/\d{4}/);
+  return m ? parseInt(m[0]) : 9999;
+}
+function getFiltered(){
+  let list = getAllBuildings();
+  if(currentFilters.status !== 'all'){
+    list = list.filter(b => b.status === currentFilters.status);
+  }
+  if(currentFilters.colleges.size > 0){
+    list = list.filter(b => currentFilters.colleges.has(b.college));
+  }
+  if(currentFilters.search){
+    const q = currentFilters.search.toLowerCase();
+    list = list.filter(b =>
+      b.name.toLowerCase().includes(q) ||
+      (b.quad||'').toLowerCase().includes(q) ||
+      (b.college||'').toLowerCase().includes(q) ||
+      (b.studySpot||'').toLowerCase().includes(q) ||
+      (b.classes||[]).some(c=>c.toLowerCase().includes(q))
+    );
+  }
+  switch(currentSort){
+    case 'rating-desc': list.sort((a,b)=>(b.rating||-1)-(a.rating||-1)); break;
+    case 'rating-asc': list.sort((a,b)=>(a.rating===null?999:a.rating)-(b.rating===null?999:b.rating)); break;
+    case 'recent': list.sort((a,b)=> monthIndex(b.dateVisited)-monthIndex(a.dateVisited)); break;
+    case 'established': list.sort((a,b)=> establishedYear(a.established)-establishedYear(b.established)); break;
+    default: list.sort((a,b)=> a.name.localeCompare(b.name));
+  }
+  return list;
+}
+
+/* ---------------- chips ---------------- */
+function renderCollegeChips(){
+  const container = document.getElementById('college-chips');
+  const colleges = Object.keys(COLLEGE_COLORS);
+  container.innerHTML = colleges.map(c => (
+    '<button class="chip" data-college="' + c.replace(/"/g,'&quot;') + '">' +
+      '<span class="dot" style="background:' + COLLEGE_COLORS[c] + '"></span>' + COLLEGE_LABELS[c] +
+    '</button>'
+  )).join('');
+  container.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const college = btn.getAttribute('data-college');
+      if(currentFilters.colleges.has(college)){
+        currentFilters.colleges.delete(college);
+        btn.classList.remove('active');
+        btn.style.color = ''; btn.style.borderColor='';
+      } else {
+        currentFilters.colleges.add(college);
+        btn.classList.add('active');
+        btn.style.color = COLLEGE_COLORS[college];
+        btn.style.borderColor = COLLEGE_COLORS[college];
+      }
+      renderAll();
+    });
+  });
+}
+
+/* ---------------- card rendering ---------------- */
+function stampLabel(status){
+  if(status==='Studied') return { cls:'studied', text:'Studied' };
+  if(status==='Visited') return { cls:'visited', text:'Visited' };
+  return { cls:'notvisited', text:'To visit' };
+}
+function cardHTML(b){
+  const stamp = stampLabel(b.status);
+  const est = b.established ? 'EST. ' + establishedYear(b.established) : '';
+  const collegeColor = COLLEGE_COLORS[b.college] || '#93A0B4';
+  const ratingHTML = (b.rating!==null && b.rating!==undefined)
+    ? '<span class="rating-pill">★ ' + b.rating + '/10</span>'
+    : '<span class="rating-pill empty">Not rated</span>';
+  return (
+    '<div class="b-card" data-id="' + b.id + '">' +
+      '<div class="card-top">' +
+        (est ? '<span class="cornerstone">' + est + '</span>' : '<span></span>') +
+        '<div class="stamp ' + stamp.cls + '">' + stamp.text + '</div>' +
+      '</div>' +
+      '<h3>' + b.name + '</h3>' +
+      '<div class="tag-row">' +
+        '<span class="tag college-tag" style="background:' + collegeColor + '22;color:' + collegeColor + '">' + (COLLEGE_LABELS[b.college]||b.college) + '</span>' +
+        '<span class="tag quad-tag">' + (b.quad||'') + '</span>' +
+      '</div>' +
+      (b.studySpot ? '<div class="meta-line"><b>Spot:</b> ' + b.studySpot + '</div>' : '') +
+      (b.coffeeShop ? '<div class="meta-line"><b>☕</b> ' + b.coffeeShop + '</div>' : '') +
+      '<div class="card-footer">' +
+        ratingHTML +
+        '<span class="hangout-flag">' + (b.hasHangoutSpot ? '🛋️ Hangout spot' : '') + '</span>' +
+      '</div>' +
+    '</div>'
+  );
+}
+function renderCards(){
+  const grid = document.getElementById('card-grid');
+  const list = getFiltered();
+  grid.innerHTML = list.map(cardHTML).join('') || '<div class="empty-state"><div class="icon">🔍</div>No buildings match these filters.</div>';
+  grid.querySelectorAll('.b-card').forEach(card => {
+    card.addEventListener('click', () => openModal(card.getAttribute('data-id')));
+  });
+}
+
+/* ---------------- map ---------------- */
+function initMap(){
+  const mapContainer = document.getElementById('map');
+  if(typeof maplibregl === 'undefined'){
+    mapContainer.parentElement.innerHTML = '<div class="map-fallback"><div style="font-size:32px;">🗺️</div><div>Map failed to load (offline or blocked request).<br>The list view above still has everything.</div></div>';
+    return;
+  }
+  try{
+    map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [-88.2280, 40.1070],
+      zoom: 14.4,
+      pitch: 45,
+      bearing: -12,
+      antialias: true
+    });
+    map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'top-left');
+    map.on('load', () => {
+      try{
+        const style = map.getStyle();
+        const vecSourceId = Object.keys(style.sources).find(id => style.sources[id].type === 'vector');
+        if(vecSourceId){
+          map.addLayer({
+            id: 'buildings-3d',
+            type: 'fill-extrusion',
+            source: vecSourceId,
+            'source-layer': 'building',
+            minzoom: 13,
+            paint: {
+              'fill-extrusion-color': '#2C4C7C',
+              'fill-extrusion-height': ['coalesce', ['get','render_height'], 7],
+              'fill-extrusion-base': ['coalesce', ['get','render_min_height'], 0],
+              'fill-extrusion-opacity': 0.55
+            }
+          });
+        }
+      }catch(e){ console.warn('3D buildings layer unavailable', e); }
+      renderMapMarkers();
+    });
+    document.getElementById('tilt-btn').addEventListener('click', () => {
+      const btn = document.getElementById('tilt-btn');
+      const tilted = btn.classList.toggle('active');
+      map.easeTo({ pitch: tilted ? 60 : 20, bearing: tilted ? -20 : 0, duration: 900 });
+    });
+  }catch(e){
+    mapContainer.parentElement.innerHTML = '<div class="map-fallback"><div style="font-size:32px;">🗺️</div><div>Map failed to load.<br>The list view above still has everything.</div></div>';
+  }
+}
+function clearMarkers(){ markers.forEach(m=>m.remove()); markers = []; }
+function renderMapMarkers(){
+  if(!map) return;
+  clearMarkers();
+  const list = getFiltered();
+  list.forEach(b => {
+    const el = document.createElement('div');
+    const color = COLLEGE_COLORS[b.college] || '#93A0B4';
+    const opacity = b.status === 'Not visited' ? 0.45 : 1;
+    el.style.width = '16px'; el.style.height='16px'; el.style.borderRadius='50%';
+    el.style.background = color; el.style.border = '2px solid #F2E9D8';
+    el.style.boxShadow = '0 0 0 2px rgba(0,0,0,0.35)';
+    el.style.opacity = opacity;
+    el.style.cursor = 'pointer';
+    const popupHTML =
+      '<div class="popup-title">' + b.name + '</div>' +
+      '<div class="popup-meta">' + (COLLEGE_LABELS[b.college]||b.college) + ' &middot; ' + b.status + (b.rating? ' &middot; ★' + b.rating : '') + '</div>' +
+      '<button class="popup-btn" data-open-id="' + b.id + '">View details</button>';
+    const popup = new maplibregl.Popup({ offset: 14, closeButton:true }).setHTML(popupHTML);
+    const marker = new maplibregl.Marker({element: el}).setLngLat([b.lng, b.lat]).setPopup(popup).addTo(map);
+    popup.on('open', () => {
+      setTimeout(() => {
+        const btn = document.querySelector('[data-open-id="'+b.id+'"]');
+        if(btn) btn.addEventListener('click', () => openModal(b.id));
+      }, 10);
+    });
+    markers.push(marker);
+  });
+}
+function renderMapLegend(){
+  const el = document.getElementById('map-legend');
+  el.innerHTML = '<div class="lg-title">Colleges</div>' + Object.keys(COLLEGE_COLORS).map(c =>
+    '<div class="lg-row"><span class="dot" style="background:'+COLLEGE_COLORS[c]+'"></span>' + COLLEGE_LABELS[c] + '</div>'
+  ).join('');
+}
+
+/* ---------------- modal ---------------- */
+function reviewFieldHTML(key, emoji, label, value){
+  return (
+    '<div class="review-field">' +
+      '<label>' + emoji + ' ' + label + '</label>' +
+      '<textarea data-review="' + key + '" placeholder="Write your notes...">' + (value||'').replace(/</g,'&lt;') + '</textarea>' +
+    '</div>'
+  );
+}
+function openModal(id){
+  const b = getBuilding(id);
+  const box = document.getElementById('modal-box');
+  const classesStr = (b.classes||[]).join(', ');
+  box.innerHTML =
+    '<button class="modal-close" id="modal-close-btn">✕</button>' +
+    '<div class="modal-header">' +
+      '<h2>' + b.name + '</h2>' +
+      '<div class="modal-address">' + (b.address || 'Address not on file') + (b.hours ? ' &middot; Open ' + b.hours : '') + '</div>' +
+      '<div class="tag-row">' +
+        '<span class="tag college-tag" style="background:' + (COLLEGE_COLORS[b.college]||'#93A0B4') + '22;color:' + (COLLEGE_COLORS[b.college]||'#93A0B4') + '">' + (COLLEGE_LABELS[b.college]||b.college) + '</span>' +
+        '<span class="tag quad-tag">' + (b.quad||'') + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="field-grid">' +
+      '<div class="field"><label>Status</label><select id="f-status">' +
+        ['Not visited','Visited','Studied'].map(s=>'<option '+(b.status===s?'selected':'')+'>'+s+'</option>').join('') +
+      '</select></div>' +
+      '<div class="field"><label>Rating (1&ndash;10)</label><input type="number" min="1" max="10" id="f-rating" value="' + (b.rating??'') + '"></div>' +
+      '<div class="field"><label>Date logged</label><input type="text" id="f-date" value="' + (b.dateVisited||'') + '" placeholder="e.g. March 9, 2026"></div>' +
+      '<div class="field"><label>Study spot / location</label><input type="text" id="f-studyspot" value="' + (b.studySpot||'') + '"></div>' +
+      '<div class="field"><label>Classes taken here</label><input type="text" id="f-classes" value="' + classesStr + '" placeholder="CS 225, ECON 102"></div>' +
+      '<div class="field"><label>Coffee shop on-site</label><input type="text" id="f-coffee" value="' + (b.coffeeShop||'') + '"></div>' +
+      '<div class="field"><label>Has a hangout spot?</label><select id="f-hangout"><option value="yes" ' + (b.hasHangoutSpot?'selected':'') + '>Yes</option><option value="no" ' + (!b.hasHangoutSpot?'selected':'') + '>No</option></select></div>' +
+      '<div class="field"><label>Established</label><input type="text" id="f-established" value="' + (b.established||'') + '"></div>' +
+    '</div>' +
+    '<div class="review-section">' +
+      '<h3>Study review</h3>' +
+      reviewFieldHTML('noise','📢','How noisy was the space?', b.review.noise) +
+      reviewFieldHTML('seating','🛋️','Seating / desk setup', b.review.seating) +
+      reviewFieldHTML('outlets','🔌','How easy to find outlets?', b.review.outlets) +
+      reviewFieldHTML('crowd','👥','How crowded did it feel?', b.review.crowd) +
+      reviewFieldHTML('comfort','☺️','How comfortable was it?', b.review.comfort) +
+      reviewFieldHTML('standout','🏫','What stood out about this building?', b.review.standout) +
+      reviewFieldHTML('wouldReturn','📖','Would you study here again?', b.review.wouldReturn) +
+      reviewFieldHTML('coolFacts','😎','Any interesting or cool things?', b.review.coolFacts) +
+    '</div>' +
+    '<div class="modal-actions">' +
+      '<button class="btn btn-ghost" id="modal-reset-btn">Reset edits</button>' +
+      '<button class="btn btn-primary" id="modal-save-btn">Save changes</button>' +
+    '</div>';
+
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  document.getElementById('modal-save-btn').addEventListener('click', () => saveModal(id));
+  document.getElementById('modal-reset-btn').addEventListener('click', () => {
+    delete overrides[id];
+    saveOverrides();
+    showToast('Reset to original ✓');
+    closeModal();
+    renderAll();
+  });
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
+function saveModal(id){
+  const ratingVal = document.getElementById('f-rating').value;
+  const ov = {
+    status: document.getElementById('f-status').value,
+    rating: ratingVal === '' ? null : Math.max(1, Math.min(10, parseInt(ratingVal))),
+    dateVisited: document.getElementById('f-date').value,
+    studySpot: document.getElementById('f-studyspot').value,
+    classes: document.getElementById('f-classes').value.split(',').map(s=>s.trim()).filter(Boolean),
+    coffeeShop: document.getElementById('f-coffee').value || null,
+    hasHangoutSpot: document.getElementById('f-hangout').value === 'yes',
+    established: document.getElementById('f-established').value,
+    review: {}
+  };
+  document.querySelectorAll('[data-review]').forEach(ta => {
+    ov.review[ta.getAttribute('data-review')] = ta.value;
+  });
+  overrides[id] = Object.assign({}, overrides[id], ov);
+  saveOverrides();
+  showToast('Saved ✓');
+  closeModal();
+  renderAll();
+}
+
+/* ---------------- bucket list foundation ---------------- */
+const BUCKET_CATEGORIES = ['Places','Events / Festivals','Restaurants','Bars','Challenges','Adventures','Other'];
+const CATEGORY_ICONS = { 'Places':'📍','Events / Festivals':'🎉','Restaurants':'🍜','Bars':'🍻','Challenges':'🏆','Adventures':'🧭','Other':'⭐' };
+function renderCategoryGrid(){
+  const el = document.getElementById('category-grid');
+  el.innerHTML = BUCKET_CATEGORIES.map(cat => {
+    const count = bucketItems.filter(i=>i.category===cat).length;
+    return '<div class="category-card"><div class="cat-icon">' + CATEGORY_ICONS[cat] + '</div><div class="cat-name">' + cat + '</div><div class="cat-count">' + count + ' added</div></div>';
+  }).join('');
+}
+function renderBucketItems(){
+  const el = document.getElementById('bucket-items-list');
+  if(bucketItems.length === 0){
+    el.innerHTML = '<div class="empty-state"><div class="icon">🗒️</div>Nothing on the list yet &mdash; add the first thing above.</div>';
+    return;
+  }
+  el.innerHTML = bucketItems.slice().reverse().map(item => (
+    '<div class="bucket-item" data-id="' + item.id + '">' +
+      '<div><div class="bi-title">' + item.title + '</div><div class="bi-cat">' + item.category + '</div></div>' +
+      '<button class="bi-del" data-del="' + item.id + '">✕</button>' +
+    '</div>'
+  )).join('');
+  el.querySelectorAll('[data-del]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-del');
+      bucketItems = bucketItems.filter(i=>i.id!==id);
+      saveBucketItems();
+      renderCategoryGrid();
+      renderBucketItems();
+    });
+  });
+}
+function initBucketList(){
+  document.getElementById('bucket-add-btn').addEventListener('click', async () => {
+    const titleInput = document.getElementById('bucket-title-input');
+    const catInput = document.getElementById('bucket-category-input');
+    const title = titleInput.value.trim();
+    if(!title) return;
+    bucketItems.push({ id: 'b' + Date.now(), title, category: catInput.value, createdAt: new Date().toISOString() });
+    titleInput.value = '';
+    await saveBucketItems();
+    renderCategoryGrid();
+    renderBucketItems();
+  });
+  renderCategoryGrid();
+  renderBucketItems();
+}
+
+/* ---------------- tabs / view toggles ---------------- */
+function initTabs(){
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const tab = btn.getAttribute('data-tab');
+      document.getElementById('view-exploration').classList.toggle('active', tab==='exploration');
+      document.getElementById('view-bucketlist').classList.toggle('active', tab==='bucketlist');
+    });
+  });
+  document.getElementById('view-list-btn').addEventListener('click', () => switchView('list'));
+  document.getElementById('view-map-btn').addEventListener('click', () => switchView('map'));
+  document.getElementById('status-chips').querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('#status-chips .chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilters.status = chip.getAttribute('data-status');
+      renderAll();
+    });
+  });
+  document.getElementById('sort-select').addEventListener('change', (e) => {
+    currentSort = e.target.value; renderAll();
+  });
+  document.getElementById('search-input').addEventListener('input', (e) => {
+    currentFilters.search = e.target.value; renderAll();
+  });
+  document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if(e.target.id === 'modal-overlay') closeModal();
+  });
+}
+function switchView(v){
+  currentView = v;
+  document.getElementById('view-list-btn').classList.toggle('active', v==='list');
+  document.getElementById('view-map-btn').classList.toggle('active', v==='map');
+  document.getElementById('list-view').style.display = v==='list' ? '' : 'none';
+  document.getElementById('map-view').style.display = v==='map' ? '' : 'none';
+  if(v==='map'){
+    if(!map){ initMap(); renderMapLegend(); }
+    else { map.resize(); renderMapMarkers(); }
+  }
+}
+
+/* ---------------- master render ---------------- */
+function renderAll(){
+  renderStats();
+  renderCards();
+  if(currentView === 'map' && map) renderMapMarkers();
+}
+
+async function init(){
+  await loadOverrides();
+  await loadBucketItems();
+  renderCollegeChips();
+  initTabs();
+  initBucketList();
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>
