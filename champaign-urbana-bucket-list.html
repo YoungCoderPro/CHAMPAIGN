@@ -198,34 +198,58 @@ select.select-ctrl{
 .empty-state .icon{ font-size:38px; margin-bottom:14px; }
 
 /* ---------- Map ---------- */
-.map-wrap{ position:relative; height:600px; border-radius:16px; overflow:hidden; border:1px solid var(--line); }
-#map{ position:absolute; inset:0; }
-.map-fallback{
-  position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column;
-  gap:10px; background:var(--navy-card); color:var(--stone); text-align:center; padding:30px;
+.map-wrap{ position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+/* Sky behind the map. MapLibre paints nothing above the horizon when the camera is
+   tilted, so without this you'd see the page background as a navy void. Dusk palette
+   so it reads as sky against the dark UI rather than as a hole in the page. */
+#map{
+  height:600px; width:100%;
+  background: linear-gradient(180deg, #24405E 0%, #3E5F80 45%, #6E86A0 78%, #93A0B4 100%);
 }
+@media(max-width:640px){ #map{ height:440px } }
+.map-fallback{
+  position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; flex-direction:column;
+  gap:10px; background:var(--navy-card); color:var(--stone); text-align:center; padding:30px; font-size:13px; line-height:1.6;
+}
+.map-hint{
+  position:absolute; left:50%; transform:translateX(-50%); bottom:12px; z-index:5;
+  background: rgba(10,26,50,0.86); color: var(--parchment);
+  font-size:11.5px; font-weight:500; padding:6px 14px; border-radius:999px; backdrop-filter: blur(3px);
+  pointer-events:none; white-space:nowrap; max-width:calc(100% - 24px); overflow:hidden; text-overflow:ellipsis;
+}
+.map-hint strong{ color: var(--orange-hi); font-weight:600; }
+.map-reset{
+  position:absolute; left:12px; top:12px; z-index:5; background: rgba(10,26,50,0.92);
+  border:1px solid var(--line); color: var(--parchment); font-size:12.5px; font-weight:600;
+  padding:7px 13px; border-radius:999px; backdrop-filter: blur(6px);
+}
+.map-reset:hover{ border-color: var(--orange); }
+.map-move-toggle{
+  position:absolute; left:132px; top:12px; z-index:5; background: rgba(10,26,50,0.92);
+  border:1px solid var(--line); color: var(--parchment); font-size:12.5px; font-weight:600;
+  padding:7px 13px; border-radius:999px; backdrop-filter: blur(6px);
+}
+.map-move-toggle:hover{ border-color: var(--orange); }
+.map-move-toggle.active{ background: var(--orange); border-color: var(--orange); color: var(--navy-deep); }
 .map-legend{
-  position:absolute; bottom:14px; left:14px; background: rgba(10,26,50,0.92); border:1px solid var(--line);
-  border-radius:12px; padding:12px 14px; max-width:230px; max-height:260px; overflow-y:auto; z-index:5;
+  position:absolute; bottom:52px; left:12px; background: rgba(10,26,50,0.92); border:1px solid var(--line);
+  border-radius:12px; padding:12px 14px; max-width:215px; max-height:230px; overflow-y:auto; z-index:5;
   font-size:11.5px; backdrop-filter: blur(6px);
 }
 .map-legend .lg-title{ font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.1em; font-size:10px; color:var(--stone); margin-bottom:8px; }
 .map-legend .lg-row{ display:flex; align-items:center; gap:7px; padding:3px 0; color: var(--parchment-dim); }
-.map-legend .dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
-.map-controls-top{ position:absolute; top:14px; right:14px; z-index:5; display:flex; gap:8px; }
-.map-ctrl-btn{
-  background: rgba(10,26,50,0.92); border:1px solid var(--line); color:var(--parchment); font-size:12px;
-  font-weight:600; padding:9px 14px; border-radius:9px; backdrop-filter: blur(6px);
+.map-legend .dot{ width:11px; height:11px; border-radius:50%; flex-shrink:0; border:2px solid rgba(242,233,216,0.85); }
+.map-legend .lg-sep{ height:1px; background:var(--line); margin:8px 0 7px; }
+.maplibregl-canvas{ outline:none; }
+.maplibregl-ctrl-attrib{ font-size:10px; }
+.maplibregl-popup.bldg-tip .maplibregl-popup-content{
+  background: var(--navy-card); color: var(--parchment); border:1px solid var(--line);
+  border-radius:11px; font-family: var(--font-body); padding:13px 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.45); width:212px;
 }
-.map-ctrl-btn.active{ background: var(--orange); border-color: var(--orange); color: var(--navy-deep); }
-.maplibregl-popup-content{
-  background: var(--navy-card) !important; color: var(--parchment) !important; border-radius:10px !important;
-  font-family: var(--font-body) !important; padding:14px !important; box-shadow: 0 8px 24px rgba(0,0,0,0.4) !important;
-}
-.maplibregl-popup-tip{ border-top-color: var(--navy-card) !important; border-bottom-color: var(--navy-card) !important; }
-.popup-title{ font-family: var(--font-display); font-size:15px; margin:0 0 6px; }
-.popup-meta{ font-size:11.5px; color: var(--stone); margin-bottom:8px; }
-.popup-btn{ background: var(--orange); color: var(--navy-deep); border:none; padding:6px 12px; border-radius:6px; font-size:11.5px; font-weight:700; }
+.maplibregl-popup.bldg-tip .maplibregl-popup-tip{ display:none; }
+.popup-title{ font-family: var(--font-display); font-size:15px; font-weight:600; margin:0 0 6px; line-height:1.25; }
+.popup-meta{ font-size:11.5px; color: var(--stone); margin-bottom:9px; line-height:1.5; }
 
 /* ---------- Modal ---------- */
 .modal-overlay{
@@ -290,10 +314,31 @@ select.select-ctrl{
 .bucket-item .bi-del{ background:transparent; border:none; color:var(--stone); font-size:16px; }
 .shared-note{ font-size:11.5px; color:var(--stone); margin-bottom:14px; display:flex; align-items:center; gap:6px; }
 
+.geocode-btn{ white-space:nowrap; font-size:13px; }
+.geocode-btn:disabled{ opacity:0.55; cursor:default; }
+.geocode-status{
+  margin: -6px 0 16px; padding:10px 14px; background: rgba(232,74,39,0.07); border:1px solid rgba(232,74,39,0.3);
+  border-radius:10px;
+}
+.geocode-status-row{ display:flex; justify-content:space-between; font-size:12px; color:var(--parchment); margin-bottom:7px; }
+#geocode-status-count{ font-family:var(--font-mono); color:var(--orange-hi); }
+.geocode-progress-track{ height:6px; border-radius:4px; background:rgba(255,255,255,0.08); overflow:hidden; }
+.geocode-progress-fill{ height:100%; background: linear-gradient(90deg, var(--orange), var(--gold)); border-radius:4px; transition: width .3s ease; }
+.approx-badge{
+  font-family:var(--font-mono); font-size:9.5px; color:var(--stone-dim); border:1px dashed var(--stone-dim);
+  padding:2px 6px; border-radius:5px; display:inline-flex; align-items:center; gap:3px; white-space:nowrap;
+}
+.geo-field-row{ display:flex; gap:8px; align-items:flex-end; }
+.geo-field-row .field{ flex:1; }
+.geo-field-row .btn{ padding:9px 14px; font-size:12px; white-space:nowrap; }
+.geo-status-line{ font-size:11.5px; margin-top:6px; display:flex; align-items:center; gap:6px; }
+.geo-status-line.verified{ color:#7FD68A; }
+.geo-status-line.pending{ color:var(--stone); }
+.geo-status-line.failed{ color:var(--orange-hi); }
+
 @media (max-width:640px){
   .site-header{ padding:24px 18px 18px; }
   main{ padding:20px 16px 60px; }
-  .map-wrap{ height:440px; }
 }
 </style>
 </head>
@@ -351,10 +396,19 @@ select.select-ctrl{
         <option value="recent">Sort: Most recently logged</option>
         <option value="established">Sort: Oldest building first</option>
       </select>
+      <button class="btn btn-ghost geocode-btn" id="geocode-all-btn" title="Re-match every building against OpenStreetMap building data">📍 Locate from OpenStreetMap</button>
       <div class="view-toggle">
         <button class="active" id="view-list-btn">☰ List</button>
         <button id="view-map-btn">🗺 Map</button>
       </div>
+    </div>
+
+    <div class="geocode-status" id="geocode-status" style="display:none;">
+      <div class="geocode-status-row">
+        <span id="geocode-status-text">Locating buildings…</span>
+        <span id="geocode-status-count"></span>
+      </div>
+      <div class="geocode-progress-track"><div class="geocode-progress-fill" id="geocode-progress-fill" style="width:0%"></div></div>
     </div>
 
     <div class="chip-row" id="status-chips">
@@ -372,9 +426,9 @@ select.select-ctrl{
     <div id="map-view" style="display:none;">
       <div class="map-wrap">
         <div id="map"></div>
-        <div class="map-controls-top">
-          <button class="map-ctrl-btn" id="tilt-btn">🌐 3D tilt</button>
-        </div>
+        <button class="map-reset" id="map-reset" title="Reset view">⤾ Reset view</button>
+        <button class="map-move-toggle" id="map-move-toggle" title="Drag pins to correct their position">✥ Move pins</button>
+        <div class="map-hint">🖱 Drag to pan · <strong>Shift+drag to rotate &amp; tilt</strong> · Right-click drag to rotate · Scroll to zoom</div>
         <div class="map-legend" id="map-legend"></div>
       </div>
     </div>
@@ -382,6 +436,7 @@ select.select-ctrl{
   </section>
 
   <!-- ============ BUCKET LIST FOUNDATION ============ -->
+
   <section id="view-bucketlist" class="view-section">
     <div class="bucket-hero">
       <div class="icon">✨</div>
@@ -462,7 +517,7 @@ let bucketItems = [];
 let currentFilters = { status: 'all', colleges: new Set(), search: '' };
 let currentSort = 'name';
 let currentView = 'list';
-let map, markers = [];
+let map = null, pinsLayerReady = false;
 
 /* ---------------- storage helpers ---------------- */
 async function loadOverrides(){
@@ -608,6 +663,7 @@ function cardHTML(b){
       '</div>' +
       (b.studySpot ? '<div class="meta-line"><b>Spot:</b> ' + b.studySpot + '</div>' : '') +
       (b.coffeeShop ? '<div class="meta-line"><b>☕</b> ' + b.coffeeShop + '</div>' : '') +
+      (b.geoStatus !== 'verified' ? '<div class="meta-line"><span class="approx-badge">📍 ' + (b.geoStatus === 'failed' ? 'location not found — edit address' : 'approx. location') + '</span></div>' : '') +
       '<div class="card-footer">' +
         ratingHTML +
         '<span class="hangout-flag">' + (b.hasHangoutSpot ? '🛋️ Hangout spot' : '') + '</span>' +
@@ -625,88 +681,725 @@ function renderCards(){
 }
 
 /* ---------------- map ---------------- */
+/* Campus is ~1 mile across, so this sits much tighter than a city-scale view.
+   Bearing is squared up to the street grid rather than left at true north:
+   Champaign-Urbana's grid runs a few degrees off, and Green/Wright read
+   straight when the camera is turned to match. */
+const CAMPUS_CENTER = [-88.2270, 40.1055];
+const MAP_DEFAULT = { center: CAMPUS_CENTER, zoom: 14.9, pitch: 52, bearing: -14 };
+
+/* Google-Earth-style shift+drag: horizontal = rotate (bearing), vertical = tilt (pitch).
+   MapLibre has no built-in shift+drag rotate, so we add one. Pan is suspended while
+   Shift is held so the two gestures don't fight each other. */
+function enableShiftDragRotate(map){
+  const canvas = map.getCanvasContainer();
+  let dragging = false, lastX = 0, lastY = 0;
+
+  window.addEventListener('keydown', (e) => {
+    if(e.key === 'Shift' && map.dragPan.isEnabled()) map.dragPan.disable();
+  });
+  window.addEventListener('keyup', (e) => {
+    if(e.key === 'Shift' && !map.dragPan.isEnabled()) map.dragPan.enable();
+  });
+  // safety: if focus is lost mid-gesture, don't leave panning stuck off
+  window.addEventListener('blur', () => { if(!map.dragPan.isEnabled()) map.dragPan.enable(); });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if(!e.shiftKey || e.button !== 0) return;
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.style.cursor = 'move';
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', (e) => {
+    if(!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    map.setBearing(map.getBearing() + dx * 0.45);
+    const nextPitch = map.getPitch() - dy * 0.4;
+    map.setPitch(Math.max(0, Math.min(map.getMaxPitch(), nextPitch)));
+  });
+  window.addEventListener('mouseup', () => {
+    if(!dragging) return;
+    dragging = false;
+    canvas.style.cursor = '';
+    if(!map.dragPan.isEnabled()) map.dragPan.enable();
+  });
+}
+
+function mapErrorBanner(msg){
+  const wrap = document.querySelector('.map-wrap');
+  if(!wrap || wrap.querySelector('.map-fallback')) return;
+  const el = document.createElement('div');
+  el.className = 'map-fallback';
+  el.innerHTML = '<div style="font-size:30px">🗺️</div><div>Map failed to load.<br><span style="color:var(--stone-dim)">' +
+    msg + '</span><br><span style="color:var(--stone-dim);font-size:11.5px">The list view still has every building.</span></div>';
+  wrap.appendChild(el);
+}
+
 function initMap(){
-  const mapContainer = document.getElementById('map');
   if(typeof maplibregl === 'undefined'){
-    mapContainer.parentElement.innerHTML = '<div class="map-fallback"><div style="font-size:32px;">🗺️</div><div>Map failed to load (offline or blocked request).<br>The list view above still has everything.</div></div>';
+    mapErrorBanner("maplibre-gl.js didn't load — check your connection or the CDN script tag.");
     return;
   }
   try{
     map = new maplibregl.Map({
       container: 'map',
       style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: [-88.2280, 40.1070],
-      zoom: 14.4,
-      pitch: 45,
-      bearing: -12,
-      antialias: true
-    });
-    map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'top-left');
-    map.on('load', () => {
-      try{
-        const style = map.getStyle();
-        const vecSourceId = Object.keys(style.sources).find(id => style.sources[id].type === 'vector');
-        if(vecSourceId){
-          map.addLayer({
-            id: 'buildings-3d',
-            type: 'fill-extrusion',
-            source: vecSourceId,
-            'source-layer': 'building',
-            minzoom: 13,
-            paint: {
-              'fill-extrusion-color': '#2C4C7C',
-              'fill-extrusion-height': ['coalesce', ['get','render_height'], 7],
-              'fill-extrusion-base': ['coalesce', ['get','render_min_height'], 0],
-              'fill-extrusion-opacity': 0.55
-            }
-          });
-        }
-      }catch(e){ console.warn('3D buildings layer unavailable', e); }
-      renderMapMarkers();
-    });
-    document.getElementById('tilt-btn').addEventListener('click', () => {
-      const btn = document.getElementById('tilt-btn');
-      const tilted = btn.classList.toggle('active');
-      map.easeTo({ pitch: tilted ? 60 : 20, bearing: tilted ? -20 : 0, duration: 900 });
+      center: MAP_DEFAULT.center,
+      zoom: MAP_DEFAULT.zoom,
+      pitch: MAP_DEFAULT.pitch,
+      bearing: MAP_DEFAULT.bearing,
+      maxPitch: 72,           // dramatic lean without throwing the horizon off-frame
+      minZoom: 12.5,          // campus-scoped: no zooming out to the whole midwest
+      maxZoom: 19,
+      antialias: true,
+      dragRotate: true,       // right-click / ctrl+drag rotates + pitches
+      pitchWithRotate: true,
+      touchPitch: true,       // two-finger drag tilts on touchscreens
+      boxZoom: false,         // frees shift+drag for our rotate/tilt handler
+      keyboard: true,         // arrows pan, +/- zoom, shift+arrows rotate/pitch
+      attributionControl: { compact: true }
     });
   }catch(e){
-    mapContainer.parentElement.innerHTML = '<div class="map-fallback"><div style="font-size:32px;">🗺️</div><div>Map failed to load.<br>The list view above still has everything.</div></div>';
+    mapErrorBanner('Map constructor threw: ' + e.message);
+    return;
   }
+
+  map.on('error', (e) => console.error('MapLibre error:', (e && e.error) || e));
+
+  // Don't hijack page scroll until the cursor is actually over the map.
+  map.scrollZoom.disable();
+  const canvasHolder = map.getCanvasContainer();
+  canvasHolder.addEventListener('mouseenter', () => map.scrollZoom.enable());
+  canvasHolder.addEventListener('mouseleave', () => map.scrollZoom.disable());
+
+  enableShiftDragRotate(map);
+
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch:true, showCompass:true }), 'top-right');
+  map.addControl(new maplibregl.ScaleControl({ unit:'imperial' }), 'bottom-left');
+
+  map.on('load', () => {
+    try{ add3DBuildings(map); }catch(e){ console.error('3D buildings failed (map still usable):', e); }
+    try{ initPinsLayer(map); renderMapMarkers(); }
+    catch(e){ console.error('Pins failed:', e); mapErrorBanner('Pins failed to render: ' + e.message); }
+  });
+
+  const resetBtn = document.getElementById('map-reset');
+  if(resetBtn) resetBtn.addEventListener('click', () => map.flyTo(Object.assign({}, MAP_DEFAULT, { duration: 900 })));
 }
-function clearMarkers(){ markers.forEach(m=>m.remove()); markers = []; }
-function renderMapMarkers(){
-  if(!map) return;
-  clearMarkers();
-  const list = getFiltered();
-  list.forEach(b => {
-    const el = document.createElement('div');
-    const color = COLLEGE_COLORS[b.college] || '#93A0B4';
-    const opacity = b.status === 'Not visited' ? 0.45 : 1;
-    el.style.width = '16px'; el.style.height='16px'; el.style.borderRadius='50%';
-    el.style.background = color; el.style.border = '2px solid #F2E9D8';
-    el.style.boxShadow = '0 0 0 2px rgba(0,0,0,0.35)';
-    el.style.opacity = opacity;
-    el.style.cursor = 'pointer';
-    const popupHTML =
-      '<div class="popup-title">' + b.name + '</div>' +
-      '<div class="popup-meta">' + (COLLEGE_LABELS[b.college]||b.college) + ' &middot; ' + b.status + (b.rating? ' &middot; ★' + b.rating : '') + '</div>' +
-      '<button class="popup-btn" data-open-id="' + b.id + '">View details</button>';
-    const popup = new maplibregl.Popup({ offset: 14, closeButton:true }).setHTML(popupHTML);
-    const marker = new maplibregl.Marker({element: el}).setLngLat([b.lng, b.lat]).setPopup(popup).addTo(map);
-    popup.on('open', () => {
-      setTimeout(() => {
-        const btn = document.querySelector('[data-open-id="'+b.id+'"]');
-        if(btn) btn.addEventListener('click', () => openModal(b.id));
-      }, 10);
+
+/* Real building extrusion from OSM height data via the OpenMapTiles schema
+   OpenFreeMap serves. Inserted beneath the first label layer so street names
+   still draw on top of the massing instead of disappearing behind it. */
+function add3DBuildings(map){
+  const layers = map.getStyle().layers;
+  const labelLayer = layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field']);
+
+  map.addSource('ofm-buildings', { type:'vector', url:'https://tiles.openfreemap.org/planet' });
+  map.addLayer({
+    id: '3d-buildings',
+    source: 'ofm-buildings',
+    'source-layer': 'building',
+    type: 'fill-extrusion',
+    minzoom: 14,
+    filter: ['!=', ['get','hide_3d'], true],
+    paint: {
+      // Campus reads mostly low-rise, so the ramp is tuned for 1-6 storey masonry
+      // rather than a downtown skyline: warm limestone low, cool navy on the towers.
+      'fill-extrusion-color': [
+        'interpolate', ['linear'], ['coalesce', ['get','render_height'], 6],
+        0,  '#6E6455',
+        15, '#8A7C66',
+        35, '#5D7391',
+        90, '#2C4C7C'
+      ],
+      'fill-extrusion-opacity': 0.9,
+      'fill-extrusion-height': [
+        'interpolate', ['linear'], ['zoom'],
+        14, 0,
+        15.4, ['coalesce', ['get','render_height'], 8]
+      ],
+      'fill-extrusion-base': [
+        'case', ['>=', ['zoom'], 15], ['coalesce', ['get','render_min_height'], 0], 0
+      ]
+    }
+  }, labelLayer ? labelLayer.id : undefined);
+}
+
+/* ============================================================
+   PINS AS A NATIVE SYMBOL LAYER
+   Pins are drawn by MapLibre's own GPU renderer from the map's
+   coordinate system, not as HTML elements. That makes it
+   impossible for them to drift, stack, or detach when you pan,
+   rotate, tilt, or zoom, because no CSS positioning is involved.
+   ============================================================ */
+
+/* Draw a teardrop pin onto a canvas and hand it to MapLibre as a map image. */
+function makePinImage(color, status, dpr = 2){
+  const w = 24, h = 32, r = 9.5;
+  const cx = w/2, cy = r + 2;
+  const cv = document.createElement('canvas');
+  cv.width = w*dpr; cv.height = h*dpr;
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  ctx.beginPath();
+  ctx.moveTo(cx, h - 1.5);
+  ctx.quadraticCurveTo(cx - r*0.98, cy + r*0.78, cx - r, cy);
+  ctx.arc(cx, cy, r, Math.PI, 0, false);
+  ctx.quadraticCurveTo(cx + r*0.98, cy + r*0.78, cx, h - 1.5);
+  ctx.closePath();
+
+  // Not-visited pins are hollow so the map reads as a to-do list at a glance.
+  if(status === 'notvisited'){
+    ctx.fillStyle = 'rgba(19,41,75,0.55)';
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = color;
+    ctx.setLineDash([3.2, 2.2]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    return { data: ctx.getImageData(0,0,cv.width,cv.height), pixelRatio: dpr };
+  }
+
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = '#F2E9D8';
+  ctx.stroke();
+
+  ctx.fillStyle = '#F2E9D8';
+  ctx.strokeStyle = '#F2E9D8';
+  if(status === 'studied'){
+    // checkmark: the goal state
+    ctx.beginPath();
+    ctx.lineWidth = 2.1; ctx.lineCap = 'round';
+    ctx.moveTo(cx - 3.4, cy + 0.2);
+    ctx.lineTo(cx - 0.9, cy + 2.8);
+    ctx.lineTo(cx + 3.7, cy - 2.6);
+    ctx.stroke();
+  } else {
+    // half-filled dot: walked in, never studied
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.1, Math.PI*0.5, Math.PI*1.5, false);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.lineWidth = 1.5;
+    ctx.arc(cx, cy, 4.1, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  return { data: ctx.getImageData(0,0,cv.width,cv.height), pixelRatio: dpr };
+}
+
+function collegeKey(college){
+  return (college || 'default').replace(/[^a-zA-Z]/g, '').toLowerCase();
+}
+function statusKey(status){
+  if(status === 'Studied') return 'studied';
+  if(status === 'Visited') return 'visited';
+  return 'notvisited';
+}
+function iconIdFor(b){
+  return 'pin-' + collegeKey(b.college) + '-' + statusKey(b.status);
+}
+
+/* Register every icon variant once: college colour x visit status. */
+function registerPinImages(map){
+  const colleges = Object.keys(COLLEGE_COLORS).concat(['default']);
+  colleges.forEach(c => {
+    const color = c === 'default' ? '#8A8D93' : COLLEGE_COLORS[c];
+    const key = collegeKey(c);
+    ['studied','visited','notvisited'].forEach(st => {
+      const id = 'pin-' + key + '-' + st;
+      if(map.hasImage(id)) return;
+      const img = makePinImage(color, st);
+      map.addImage(id, img.data, { pixelRatio: img.pixelRatio });
     });
-    markers.push(marker);
   });
 }
+
+function initPinsLayer(map){
+  registerPinImages(map);
+
+  map.addSource('bldgs', { type:'geojson', data:{ type:'FeatureCollection', features:[] } });
+  map.addLayer({
+    id: 'bldg-pins',
+    type: 'symbol',
+    source: 'bldgs',
+    layout: {
+      'icon-image': ['get','icon'],
+      'icon-size': 1,
+      'icon-anchor': 'bottom',
+      'icon-allow-overlap': true,           // never hide a pin just because pins overlap
+      'icon-ignore-placement': true,
+      'icon-rotation-alignment': 'viewport', // stay upright while the map spins
+      'icon-pitch-alignment': 'viewport',    // stay flat to the screen while tilted
+      'symbol-z-order': 'viewport-y'
+    }
+  });
+
+  const popup = new maplibregl.Popup({
+    closeButton:false, closeOnClick:false, className:'bldg-tip', offset:20, maxWidth:'220px'
+  });
+
+  const showTip = (e) => {
+    const f = e.features && e.features[0];
+    if(!f) return;
+    map.getCanvas().style.cursor = 'pointer';
+    const b = getBuilding(f.properties.id);
+    if(!b) return;
+    popup.setLngLat(f.geometry.coordinates.slice()).setHTML(
+      '<div class="popup-title">' + b.name + '</div>' +
+      '<div class="popup-meta">' + (COLLEGE_LABELS[b.college] || b.college) + ' &middot; ' + b.quad +
+        '<br>' + b.status + (b.rating ? ' &middot; ★ ' + b.rating + '/10' : '') +
+        (b.studySpot ? '<br>' + b.studySpot : '') +
+      '</div>' +
+      '<div style="font-size:10.5px;color:var(--stone-dim);font-family:var(--font-mono)">Click the pin to open the entry</div>'
+    ).addTo(map);
+  };
+  const hideTip = () => { map.getCanvas().style.cursor = ''; popup.remove(); };
+
+  map.on('mouseenter', 'bldg-pins', showTip);
+  map.on('mousemove', 'bldg-pins', showTip);
+  map.on('mouseleave', 'bldg-pins', hideTip);
+  map.on('click', 'bldg-pins', (e) => {
+    const f = e.features && e.features[0];
+    if(!f) return;
+    hideTip();
+    openModal(f.properties.id);
+  });
+
+  pinsLayerReady = true;
+  enablePinDragging(map);
+
+  // Re-cull sky pins continuously while the camera moves, throttled to one
+  // recompute per frame so it stays smooth and pins never visibly pop in.
+  let cullQueued = false;
+  const recull = () => {
+    if(cullQueued) return;
+    cullQueued = true;
+    requestAnimationFrame(() => { cullQueued = false; renderMapMarkers(); });
+  };
+  map.on('move', recull);
+  map.on('zoom', recull);
+  map.on('pitch', recull);
+  map.on('rotate', recull);
+}
+
+/* Screen Y of the horizon, derived from the camera itself. Anything projecting
+   ABOVE this line is beyond the horizon and would appear to float in the sky,
+   which is exactly what distant pins do at high tilt. Found by projecting a
+   point 200 miles out along the camera bearing (effectively infinity at campus
+   scale) and reading where it lands. At low pitch that's far off the top
+   (negative), so nothing is culled — correct, since no sky is visible. */
+function horizonScreenY(map){
+  const c = map.getCenter();
+  const R = 3958.8;
+  const br = (map.getBearing() * Math.PI) / 180;
+  const d = 200 / R;
+  const lat1 = (c.lat * Math.PI) / 180, lon1 = (c.lng * Math.PI) / 180;
+  const lat2 = Math.asin(Math.sin(lat1)*Math.cos(d) + Math.cos(lat1)*Math.sin(d)*Math.cos(br));
+  const lon2 = lon1 + Math.atan2(Math.sin(br)*Math.sin(d)*Math.cos(lat1),
+                                 Math.cos(d) - Math.sin(lat1)*Math.sin(lat2));
+  try{
+    const pt = map.project([(lon2*180)/Math.PI, (lat2*180)/Math.PI]);
+    return Number.isFinite(pt.y) ? pt.y : -Infinity;
+  }catch(e){
+    return -Infinity;
+  }
+}
+
+/* Filtering just swaps the source data — no DOM work at all. */
+function renderMapMarkers(){
+  if(!map || !pinsLayerReady) return;
+  const src = map.getSource('bldgs');
+  if(!src) return;
+
+  // Pins above this line would hover in the sky. The +28px buffer also drops
+  // the unreadable pile-up that collects right on the horizon.
+  const skyLine = horizonScreenY(map) + 28;
+
+  const features = getFiltered()
+    .filter(b => typeof b.lat === 'number' && typeof b.lng === 'number')
+    .filter(b => {
+      if(skyLine === -Infinity) return true;
+      try{
+        const pt = map.project([b.lng, b.lat]);
+        return Number.isFinite(pt.y) && pt.y >= skyLine;
+      }catch(e){ return true; }
+    })
+    .map(b => ({
+      type: 'Feature',
+      properties: { id: b.id, icon: iconIdFor(b) },
+      geometry: { type: 'Point', coordinates: [b.lng, b.lat] }
+    }));
+
+  src.setData({ type:'FeatureCollection', features });
+}
+
+/* Drag a pin onto the right rooftop. This is the escape hatch that makes the map
+   correctable by hand no matter what the OSM matcher does — the position you drag
+   to is saved as verified, so a later re-run won't overwrite it. Behind a toggle
+   so ordinary clicking still opens journal entries. */
+let moveMode = false, dragState = null;
+function enablePinDragging(map){
+  const toggle = document.getElementById('map-move-toggle');
+  if(toggle){
+    toggle.addEventListener('click', () => {
+      moveMode = !moveMode;
+      toggle.classList.toggle('active', moveMode);
+      toggle.textContent = moveMode ? '✥ Done moving' : '✥ Move pins';
+      map.getCanvas().style.cursor = moveMode ? 'grab' : '';
+      showToast(moveMode ? 'Drag any pin to fix its position' : 'Pin positions locked');
+    });
+  }
+
+  map.on('mousedown', 'bldg-pins', (e) => {
+    if(!moveMode) return;
+    const f = e.features && e.features[0];
+    if(!f) return;
+    e.preventDefault();
+    dragState = { id: f.properties.id };
+    map.dragPan.disable();
+    map.getCanvas().style.cursor = 'grabbing';
+  });
+
+  map.on('mousemove', (e) => {
+    if(!dragState) return;
+    overrides[dragState.id] = Object.assign({}, overrides[dragState.id], {
+      lat: e.lngLat.lat, lng: e.lngLat.lng
+    });
+    renderMapMarkers();
+  });
+
+  map.on('mouseup', async () => {
+    if(!dragState) return;
+    const id = dragState.id;
+    dragState = null;
+    map.dragPan.enable();
+    map.getCanvas().style.cursor = moveMode ? 'grab' : '';
+    overrides[id] = Object.assign({}, overrides[id], { geoStatus: 'verified' });
+    await saveOverrides();
+    renderCards();
+    renderStats();
+    showToast('Pin moved ✓');
+  });
+}
+
 function renderMapLegend(){
   const el = document.getElementById('map-legend');
-  el.innerHTML = '<div class="lg-title">Colleges</div>' + Object.keys(COLLEGE_COLORS).map(c =>
-    '<div class="lg-row"><span class="dot" style="background:'+COLLEGE_COLORS[c]+'"></span>' + COLLEGE_LABELS[c] + '</div>'
-  ).join('');
+  el.innerHTML =
+    '<div class="lg-title">Colleges</div>' +
+    Object.keys(COLLEGE_COLORS).map(c =>
+      '<div class="lg-row"><span class="dot" style="background:' + COLLEGE_COLORS[c] + '"></span>' + COLLEGE_LABELS[c] + '</div>'
+    ).join('') +
+    '<div class="lg-sep"></div>' +
+    '<div class="lg-title">Status</div>' +
+    '<div class="lg-row"><span class="dot" style="background:var(--parchment-dim)"></span>Studied &mdash; solid ✓</div>' +
+    '<div class="lg-row"><span class="dot" style="background:var(--parchment-dim);opacity:.6"></span>Visited &mdash; solid ◐</div>' +
+    '<div class="lg-row"><span class="dot" style="background:transparent;border-style:dashed"></span>Not visited &mdash; hollow</div>';
+}
+
+/* ---------------- locating buildings from OpenStreetMap ----------------
+   The Notion export had no coordinates, so seed positions in this file are
+   placeholders and should not be trusted. Real positions come from OpenStreetMap,
+   where UIUC's campus is mapped as actual building polygons — that's the
+   authoritative source, not a street-address search.
+
+   One Overpass query pulls every named building in Champaign-Urbana, then each
+   entry is matched against that index locally by name and street address. One
+   network request for all 84 buildings, no per-building rate limiting. */
+
+const OSM_BBOX = '40.062,-88.268,40.128,-88.188';   // south,west,north,east — covers campus, both downtowns, and the ag/south farms
+const OVERPASS_ENDPOINTS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.osm.ch/api/interpreter'
+];
+
+/* Names in the sheet don't always match OSM: some are typos, some are informal,
+   several buildings were renamed. Mapping them explicitly beats fuzzy matching. */
+const OSM_ALIASES = {
+  'everitt-laboratory': 'William L. Everitt Laboratory',
+  'turner-hall': 'Jonathan Baldwin Turner Hall',
+  'edward-r-madigan-laboratory': 'Edward R. Madigan Laboratory',
+  'ischool': 'School of Information Sciences',
+  'school-of-information-sciences': 'School of Information Sciences',
+  'speech-hearing-science-building': 'Speech and Hearing Science Building',
+  'henry-administration-building': 'David Dodds Henry Administration Building',
+  'burill-hall': 'Burrill Hall',
+  'medical-sciences-building': 'Medical Sciences Building',
+  'temple-hoyne-buell-hall': 'Temple Hoyne Buell Hall',
+  'spurlock-musem': 'Spurlock Museum',
+  'cafe-paradiso': 'Dance Studio',
+  'animal-sciences-laboratory': 'Animal Sciences Laboratory',
+  'mechanical-engineering-laboratory': 'Mechanical Engineering Laboratory',
+  'armory-building': 'Armory',
+  'david-kinley-hall': 'David Kinley Hall',
+  'agricultural-engineering-science-building': 'Agricultural Engineering Sciences Building',
+  'talbot-laboratory': 'Talbot Laboratory',
+  'foellinger-auditorium': 'Foellinger Auditorium',
+  'davenport-hall': 'Davenport Hall',
+  'mcfarland-memorial-bell-tower': 'McFarland Carillon',
+  'beckman-institute-for-advanced-science-tech': 'Beckman Institute for Advanced Science and Technology',
+  'main-quad-lawn': 'Main Quad',
+  'transportation-building': 'Transportation Building',
+  'louise-freer-hall': 'Freer Hall',
+  'khan-annex': 'Khan Annex',
+  'george-huff-hall': 'Huff Hall',
+  'chemistry-annex': 'Chemistry Annex',
+  'natural-history-building': 'Natural History Building',
+  'steven-s-wymer-hall': 'Steven S. Wymer Hall',
+  'oak-street-library': 'Oak Street Library Facility',
+  'champaign-public-library': 'Champaign Public Library',
+  'illini-union-bookstore': 'Illini Union Bookstore',
+  'literatures-cultures-linguistics-building': 'Literatures, Cultures, and Linguistics Building',
+  'lincoln-hall': 'Lincoln Hall',
+  'krannert-art-museum': 'Krannert Art Museum',
+  'loomis-laboratory-of-physics': 'Loomis Laboratory of Physics',
+  'electrical-and-computer-engineering-building': 'Electrical and Computer Engineering Building',
+  'campus-recreation-center-east': 'Campus Recreation Center East',
+  'psychology-building': 'Psychology Building',
+  'music-building': 'Music Building',
+  'national-soybean-research-laboratory': 'National Soybean Research Center',
+  'tina-weedon-smith-memorial-hall': 'Smith Memorial Hall',
+  'education-building': 'Education Building',
+  'krannert-center-for-the-performing-arts': 'Krannert Center for the Performing Arts',
+  'digital-computer-laboratory': 'Digital Computer Laboratory',
+  'thomas-m-siebel-center-for-computing-data-science': 'Thomas M. Siebel Center for Computer Science',
+  'grainger-engineering-library-information-center': 'Grainger Engineering Library Information Center',
+  'activites-recreation-center': 'Activities and Recreation Center',
+  'english-building': 'English Building',
+  'architecture-building': 'Architecture Building',
+  'main-library': 'Main Library',
+  'carl-r-woese-institute-for-genomic-biology': 'Carl R. Woese Institute for Genomic Biology',
+  'siebel-center-for-design': 'Siebel Center for Design',
+  'gregory-hall': 'Gregory Hall',
+  'law-building': 'College of Law',
+  'urbana-public-library': 'The Urbana Free Library',
+  'business-instructional-facility': 'Business Instructional Facility',
+  'funk-aces-library': 'ACES Library, Information and Alumni Center',
+  'campus-instructional-facility': 'Campus Instructional Facility',
+  'william-albert-noyes-laboratory-of-chemistry': 'Noyes Laboratory',
+  'wohlers-hall': 'Wohlers Hall',
+  'sidney-lu-mechanical-engineering-building': 'Sidney Lu Mechanical Engineering Building',
+  'materials-sciences-engineering-building': 'Materials Science and Engineering Building',
+  'cohen-hillel-center-for-jewish-life': 'Illini Hillel Cohen Center for Jewish Life',
+  'chabad-center-for-jewish-life-and-living': 'Chabad Center for Jewish Life',
+  'japan-house': 'Japan House',
+  'illini-union': 'Illini Union',
+  'mumford-hall': 'Mumford Hall',
+  'stock-pavillion': 'Stock Pavilion',
+  'art-design-building': 'Art and Design Building',
+  'ven-te-chow-hydrosystems-lab': 'Hydrosystems Laboratory',
+  'newmark-civil-engineering-laboratory': 'Nathan M. Newmark Civil Engineering Laboratory',
+  'nick-holonyak-micro-and-nanotechnology-laboratory': 'Nick Holonyak Jr. Micro and Nanotechnology Laboratory',
+  'kenney-gym': 'Kenney Gymnasium',
+  'coordinated-sciences-laboratory': 'Coordinated Science Laboratory',
+  'campbell-hall-for-public-telecommunications': 'Campbell Hall for Public Telecommunication',
+  'national-center-for-supercomputing-applications': 'National Center for Supercomputing Applications',
+  'natural-resources-building': 'Natural Resources Building'
+};
+
+/* Words that appear in dozens of campus building names carry almost no
+   identifying signal, so they're weighted down when scoring a match. */
+const GENERIC_TOKENS = new Set([
+  'building','buildings','hall','laboratory','laboratories','lab','labs','center','centre',
+  'institute','college','school','university','illinois','urbana','champaign','the','of','and',
+  'for','at','annex','facility','complex','memorial','research','sciences','science','studies'
+]);
+const STREET_NOISE = new Set(['n','s','e','w','north','south','east','west','st','street','ave','avenue','dr','drive','rd','road','ln','lane','ct','court','blvd']);
+
+let osmIndex = null;          // array of {name, lat, lng, num, street}
+let locateRunning = false;
+
+function normTokens(s){
+  return (s || '').toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim().split(' ')
+    .filter(t => t.length > 1);
+}
+function distinctive(tokens){ return tokens.filter(t => !GENERIC_TOKENS.has(t)); }
+
+/* Weighted token overlap. Distinctive words count triple; candidates carrying a
+   lot of extra distinctive words are nudged down so "Turner Hall" doesn't win
+   against "Turner Hall Greenhouses". */
+function scoreMatch(queryTokens, candTokens){
+  const candSet = new Set(candTokens);
+  let got = 0, total = 0;
+  queryTokens.forEach(t => {
+    const w = GENERIC_TOKENS.has(t) ? 1 : 3;
+    total += w;
+    if(candSet.has(t)) got += w;
+  });
+  if(total === 0) return 0;
+  const qSet = new Set(queryTokens);
+  const extra = candTokens.filter(t => !GENERIC_TOKENS.has(t) && !qSet.has(t)).length;
+  return (got / total) * (1 - Math.min(0.35, extra * 0.05));
+}
+
+function parseAddress(a){
+  const m = (a || '').match(/^\s*(\d+)\s+([^,]+)/);
+  if(!m) return null;
+  const street = normTokens(m[2]).filter(t => !STREET_NOISE.has(t)).join(' ');
+  if(!street) return null;
+  return { num: m[1], street: street };
+}
+
+async function fetchOsmIndex(onStatus){
+  if(osmIndex) return osmIndex;
+  const query = '[out:json][timeout:90];(' +
+    'way["building"]["name"](' + OSM_BBOX + ');' +
+    'relation["building"]["name"](' + OSM_BBOX + ');' +
+    'way["leisure"="park"]["name"](' + OSM_BBOX + ');' +
+    ');out center tags;';
+
+  let lastErr = null;
+  for(const endpoint of OVERPASS_ENDPOINTS){
+    try{
+      if(onStatus) onStatus('Downloading campus map data from OpenStreetMap…');
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query)
+      });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      osmIndex = (data.elements || []).map(el => {
+        const lat = el.lat != null ? el.lat : (el.center && el.center.lat);
+        const lng = el.lon != null ? el.lon : (el.center && el.center.lon);
+        if(lat == null || lng == null) return null;
+        const tags = el.tags || {};
+        return {
+          name: tags.name || '',
+          altName: tags['alt_name'] || tags['official_name'] || '',
+          lat: lat, lng: lng,
+          num: tags['addr:housenumber'] || '',
+          street: normTokens(tags['addr:street'] || '').filter(t => !STREET_NOISE.has(t)).join(' ')
+        };
+      }).filter(Boolean);
+      return osmIndex;
+    }catch(e){
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error('All Overpass endpoints failed');
+}
+
+/* Match one building against the OSM index. Returns {lat,lng,name,how} or null. */
+function matchBuilding(b){
+  if(!osmIndex || !osmIndex.length) return null;
+
+  const aliasName = OSM_ALIASES[b.id];
+  const nameQueries = [];
+  if(aliasName) nameQueries.push(aliasName);
+  nameQueries.push(b.name);
+
+  let best = null, bestScore = 0, bestHow = '';
+
+  nameQueries.forEach((q, qi) => {
+    const qTokens = normTokens(q);
+    const qDistinct = new Set(distinctive(qTokens));
+    if(qDistinct.size === 0) return;
+    osmIndex.forEach(cand => {
+      [cand.name, cand.altName].forEach(cn => {
+        if(!cn) return;
+        const cTokens = normTokens(cn);
+        // require at least one distinctive word in common, or it's not the same place
+        if(!cTokens.some(t => qDistinct.has(t))) return;
+        let s = scoreMatch(qTokens, cTokens);
+        if(qi === 0) s += 0.12;                       // alias is a curated name, trust it more
+        if(s > bestScore){ bestScore = s; best = cand; bestHow = qi === 0 ? 'name (alias)' : 'name'; }
+      });
+    });
+  });
+
+  // Street address is an independent check: an exact house-number + street hit is
+  // strong evidence on its own, and rescues entries whose names OSM doesn't carry.
+  const addr = parseAddress(b.address);
+  if(addr){
+    const hit = osmIndex.find(c => c.num === addr.num && c.street && c.street === addr.street);
+    if(hit && bestScore < 0.92){ return { lat: hit.lat, lng: hit.lng, name: hit.name, how: 'street address' }; }
+  }
+
+  if(best && bestScore >= 0.55) return { lat: best.lat, lng: best.lng, name: best.name, how: bestHow };
+  return null;
+}
+
+function setGeoProgress(text, count, pct){
+  const bar = document.getElementById('geocode-status');
+  bar.style.display = '';
+  document.getElementById('geocode-status-text').textContent = text;
+  document.getElementById('geocode-status-count').textContent = count || '';
+  document.getElementById('geocode-progress-fill').style.width = (pct || 0) + '%';
+}
+function hideGeoProgress(){ document.getElementById('geocode-status').style.display = 'none'; }
+
+async function locateAllBuildings(isAuto){
+  if(locateRunning) return;
+  locateRunning = true;
+  const btn = document.getElementById('geocode-all-btn');
+  btn.disabled = true;
+  btn.textContent = '📍 Locating…';
+
+  try{
+    setGeoProgress('Downloading campus map data from OpenStreetMap…', '', 8);
+    await fetchOsmIndex(msg => setGeoProgress(msg, '', 8));
+  }catch(e){
+    hideGeoProgress();
+    btn.disabled = false;
+    btn.textContent = '📍 Locate from OpenStreetMap';
+    locateRunning = false;
+    showToast("Couldn't reach OpenStreetMap — check your connection");
+    console.error('Overpass fetch failed:', e);
+    return;
+  }
+
+  setGeoProgress('Matching buildings against ' + osmIndex.length + ' mapped places…', '', 40);
+  await new Promise(r => setTimeout(r, 20));   // let the progress bar paint
+
+  const targets = BUILDINGS_DATA.filter(base => (overrides[base.id] || {}).geoStatus !== 'verified');
+  let fixed = 0;
+  const failed = [];
+
+  targets.forEach((base, i) => {
+    const b = getBuilding(base.id);
+    const hit = matchBuilding(b);
+    if(hit){
+      overrides[base.id] = Object.assign({}, overrides[base.id], {
+        lat: hit.lat, lng: hit.lng, geoStatus: 'verified', osmName: hit.name, osmHow: hit.how
+      });
+      fixed++;
+    } else {
+      overrides[base.id] = Object.assign({}, overrides[base.id], { geoStatus: 'failed' });
+      failed.push(b.name);
+    }
+    if(i % 20 === 0) setGeoProgress('Matching buildings…', (i+1) + ' / ' + targets.length, 40 + Math.round((i/targets.length)*55));
+  });
+
+  setGeoProgress('Saving…', '', 98);
+  await saveOverrides();
+  renderAll();
+  if(map){ renderMapMarkers(); map.flyTo(Object.assign({}, MAP_DEFAULT, { duration: 800 })); }
+  hideGeoProgress();
+  btn.disabled = false;
+  btn.textContent = '📍 Locate from OpenStreetMap';
+  locateRunning = false;
+
+  if(failed.length){
+    showToast(fixed + ' located · ' + failed.length + ' need a manual fix');
+    console.log('Not found in OpenStreetMap — open each one and drag its pin, or set the address:', failed);
+  } else {
+    showToast('All ' + fixed + ' buildings located ✓');
+  }
+}
+
+/* Auto-run once on first load so nobody has to know the button exists. */
+async function autoLocateIfNeeded(){
+  const anyVerified = BUILDINGS_DATA.some(b => (overrides[b.id] || {}).geoStatus === 'verified');
+  if(anyVerified) return;
+  await locateAllBuildings(true);
 }
 
 /* ---------------- modal ---------------- */
@@ -717,6 +1410,11 @@ function reviewFieldHTML(key, emoji, label, value){
       '<textarea data-review="' + key + '" placeholder="Write your notes...">' + (value||'').replace(/</g,'&lt;') + '</textarea>' +
     '</div>'
   );
+}
+function geoStatusLine(b){
+  if(b.geoStatus === 'verified') return '<div class="geo-status-line verified" id="geo-status-line">✓ Located from OpenStreetMap</div>';
+  if(b.geoStatus === 'failed') return '<div class="geo-status-line failed" id="geo-status-line">⚠ Couldn\'t find this address — try editing it, then Locate again</div>';
+  return '<div class="geo-status-line pending" id="geo-status-line">📍 Approximate position — not yet located</div>';
 }
 function openModal(id){
   const b = getBuilding(id);
@@ -732,7 +1430,17 @@ function openModal(id){
         '<span class="tag quad-tag">' + (b.quad||'') + '</span>' +
       '</div>' +
     '</div>' +
-    '<div class="field-grid">' +
+    '<div class="review-section" style="margin-top:0;border-top:none;padding-top:0;">' +
+      '<h3 style="margin-top:0;border-top:none;padding-top:0;">Location</h3>' +
+      '<div class="field" style="margin-bottom:12px;"><label>Street address</label><input type="text" id="f-address" value="' + (b.address||'').replace(/"/g,'&quot;') + '" placeholder="e.g. 1401 W Green St, Urbana, IL"></div>' +
+      '<div class="geo-field-row">' +
+        '<div class="field"><label>Latitude</label><input type="number" step="0.000001" id="f-lat" data-orig="' + b.lat + '" value="' + b.lat + '"></div>' +
+        '<div class="field"><label>Longitude</label><input type="number" step="0.000001" id="f-lng" data-orig="' + b.lng + '" value="' + b.lng + '"></div>' +
+        '<button type="button" class="btn btn-ghost" id="locate-one-btn">📍 Locate</button>' +
+      '</div>' +
+      geoStatusLine(b) +
+    '</div>' +
+    '<div class="field-grid" style="margin-top:20px;">' +
       '<div class="field"><label>Status</label><select id="f-status">' +
         ['Not visited','Visited','Studied'].map(s=>'<option '+(b.status===s?'selected':'')+'>'+s+'</option>').join('') +
       '</select></div>' +
@@ -763,6 +1471,7 @@ function openModal(id){
   document.getElementById('modal-overlay').classList.add('open');
   document.getElementById('modal-close-btn').addEventListener('click', closeModal);
   document.getElementById('modal-save-btn').addEventListener('click', () => saveModal(id));
+  document.getElementById('locate-one-btn').addEventListener('click', () => locateOneFromModal(id));
   document.getElementById('modal-reset-btn').addEventListener('click', () => {
     delete overrides[id];
     saveOverrides();
@@ -771,9 +1480,49 @@ function openModal(id){
     renderAll();
   });
 }
+async function locateOneFromModal(id){
+  const btn = document.getElementById('locate-one-btn');
+  const addrInput = document.getElementById('f-address');
+  const statusLine = document.getElementById('geo-status-line');
+  btn.disabled = true; btn.textContent = 'Locating…';
+  statusLine.className = 'geo-status-line pending';
+  statusLine.textContent = 'Looking this up in OpenStreetMap…';
+  try{
+    if(!osmIndex){
+      statusLine.textContent = 'Downloading campus map data…';
+      await fetchOsmIndex();
+    }
+    // Match against whatever the address box currently says, so editing it and
+    // re-clicking actually changes the result.
+    const b = Object.assign({}, getBuilding(id), { address: addrInput.value });
+    const hit = matchBuilding(b);
+    if(hit){
+      document.getElementById('f-lat').value = hit.lat;
+      document.getElementById('f-lng').value = hit.lng;
+      statusLine.className = 'geo-status-line verified';
+      statusLine.textContent = '✓ Matched "' + hit.name + '" by ' + hit.how + ' — Save to keep it';
+      statusLine.dataset.geoStatus = 'verified';
+    } else {
+      statusLine.className = 'geo-status-line failed';
+      statusLine.textContent = '⚠ No match in OpenStreetMap. Drag the pin on the map instead, or type coordinates.';
+      statusLine.dataset.geoStatus = 'failed';
+    }
+  }catch(e){
+    statusLine.className = 'geo-status-line failed';
+    statusLine.textContent = "⚠ Couldn't reach OpenStreetMap — try again in a moment.";
+    statusLine.dataset.geoStatus = 'failed';
+  }
+  btn.disabled = false; btn.textContent = '📍 Locate';
+}
 function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
 function saveModal(id){
   const ratingVal = document.getElementById('f-rating').value;
+  const statusLine = document.getElementById('geo-status-line');
+  const latInput = document.getElementById('f-lat');
+  const lngInput = document.getElementById('f-lng');
+  const latVal = parseFloat(latInput.value);
+  const lngVal = parseFloat(lngInput.value);
+  const coordsHandTyped = latInput.value !== latInput.dataset.orig || lngInput.value !== lngInput.dataset.orig;
   const ov = {
     status: document.getElementById('f-status').value,
     rating: ratingVal === '' ? null : Math.max(1, Math.min(10, parseInt(ratingVal))),
@@ -783,8 +1532,17 @@ function saveModal(id){
     coffeeShop: document.getElementById('f-coffee').value || null,
     hasHangoutSpot: document.getElementById('f-hangout').value === 'yes',
     established: document.getElementById('f-established').value,
+    address: document.getElementById('f-address').value,
     review: {}
   };
+  if(Number.isFinite(latVal) && Number.isFinite(lngVal)){
+    ov.lat = latVal;
+    ov.lng = lngVal;
+    // A successful "Locate" click or a hand-typed coordinate both count as verified;
+    // otherwise keep whatever geo status the building already had.
+    const locateSucceeded = statusLine && statusLine.dataset.geoStatus === 'verified';
+    ov.geoStatus = (locateSucceeded || coordsHandTyped) ? 'verified' : (overrides[id]||{}).geoStatus;
+  }
   document.querySelectorAll('[data-review]').forEach(ta => {
     ov.review[ta.getAttribute('data-review')] = ta.value;
   });
@@ -856,6 +1614,7 @@ function initTabs(){
   });
   document.getElementById('view-list-btn').addEventListener('click', () => switchView('list'));
   document.getElementById('view-map-btn').addEventListener('click', () => switchView('map'));
+  document.getElementById('geocode-all-btn').addEventListener('click', () => locateAllBuildings(false));
   document.getElementById('status-chips').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
       document.querySelectorAll('#status-chips .chip').forEach(c=>c.classList.remove('active'));
@@ -900,6 +1659,9 @@ async function init(){
   initTabs();
   initBucketList();
   renderAll();
+  // Seed coordinates in this file are placeholders, so pull the real ones on
+  // first load rather than waiting for someone to find the button.
+  autoLocateIfNeeded();
 }
 init();
 </script>
